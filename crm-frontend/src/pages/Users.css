@@ -1,0 +1,140 @@
+/* src/pages/Users.css */
+
+/* ── Stats ── */
+.u-stats-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+@media (max-width: 1100px) { .u-stats-row { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width:  640px) { .u-stats-row { grid-template-columns: repeat(2, 1fr); } }
+
+.u-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .15s;
+}
+.u-stat-card:hover { box-shadow: var(--shadow-md); }
+
+.u-stat-icon {
+  width: 38px; height: 38px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+.u-stat-value {
+  font-size: 1.4rem; font-weight: 700;
+  font-family: var(--font-mono); line-height: 1;
+}
+.u-stat-label {
+  font-size: .72rem; color: var(--text-muted);
+  font-weight: 500; margin-top: 2px;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+
+/* ── Table rows ── */
+.row-inactive { opacity: .55; }
+.row-inactive:hover { opacity: .75; }
+
+/* ── Cellule utilisateur ── */
+.u-cell { display: flex; align-items: center; gap: 10px; }
+.u-cell-info { display: flex; flex-direction: column; gap: 1px; }
+.u-cell-name  { font-size: .875rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.u-cell-email { font-size: .75rem; color: var(--text-muted); }
+.u-cell-phone { font-size: .72rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+/* Badge "Vous" */
+.self-badge {
+  font-size: .65rem; padding: 1px 6px; border-radius: 99px;
+  background: var(--primary-soft); color: var(--primary);
+  font-weight: 500;
+}
+
+/* Avatar */
+.user-avatar {
+  border-radius: 50%; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; flex-shrink: 0;
+}
+.user-avatar-sm { width: 30px; height: 30px; font-size: .7rem; }
+.user-avatar-md { width: 36px; height: 36px; font-size: .8rem; }
+.user-avatar-lg { width: 52px; height: 52px; font-size: 1rem; }
+
+/* Compteurs */
+.u-count-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 22px; padding: 0 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 99px; font-size: .75rem;
+  font-family: var(--font-mono); font-weight: 500;
+}
+.chip-warn { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
+
+/* Statut */
+.status-dot {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .78rem; font-weight: 500;
+}
+.status-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; }
+.status-active::before   { background: var(--success); box-shadow: 0 0 0 2px #D1FAE5; }
+.status-inactive::before { background: var(--danger);  box-shadow: 0 0 0 2px #FEE2E2; }
+
+/* Actions */
+.u-actions { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.table tbody tr:hover .u-actions { opacity: 1; }
+.text-warn    { color: var(--warning) !important; }
+.text-success { color: var(--success) !important; }
+.text-danger  { color: var(--danger)  !important; }
+
+/* ── Modal détail ── */
+.user-detail-header {
+  display: flex; align-items: center; gap: 14px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.ud-name  { font-size: 1rem; font-weight: 600; }
+.ud-email { font-size: .8rem; color: var(--text-muted); margin: 2px 0 6px; }
+.ud-meta  { display: flex; align-items: center; gap: 8px; }
+.ud-dept  { font-size: .75rem; color: var(--text-secondary);
+            background: var(--bg); border: 1px solid var(--border);
+            padding: 2px 8px; border-radius: 99px; }
+
+.ud-stats {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+  margin-bottom: 16px;
+}
+.ud-stat { display: flex; flex-direction: column; gap: 3px;
+           background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; }
+.ud-stat-val { font-size: 1rem; font-weight: 600; font-family: var(--font-mono); }
+.ud-stat-lbl { font-size: .72rem; color: var(--text-muted); }
+
+.ud-logs-title {
+  font-size: .78rem; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px;
+}
+.ud-logs { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.ud-log-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: var(--radius-sm);
+  font-size: .78rem; background: var(--bg);
+}
+.ud-log-icon   { flex-shrink: 0; font-size: .9rem; }
+.ud-log-action { font-weight: 600; color: var(--text-primary); width: 130px; flex-shrink: 0; }
+.ud-log-entity { flex: 1; color: var(--text-secondary); }
+.ud-log-date   { color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap; }
+.ud-log-ip     { color: var(--text-muted); font-family: var(--font-mono); font-size: .72rem; }
+
+/* ── Modal reset password ── */
+.reset-info {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: #FEF3C7; border: 1px solid #FDE68A;
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.reset-icon { font-size: 1.2rem; flex-shrink: 0; }
+.reset-info p { font-size: .82rem; color: #78350F; line-height: 1.5; }

@@ -1,0 +1,23 @@
+/* À ajouter dans src/components/ui/index.css */
+
+.export-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 0 10px; height: 32px; font-size: .78rem; font-weight: 500;
+  background: var(--bg-card); color: var(--text-secondary);
+  transition: all .15s; cursor: pointer;
+}
+.export-btn:hover:not(:disabled) {
+  background: var(--bg); border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.export-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.export-group {
+  display: flex; gap: 6px; align-items: center;
+}
+.export-group::before {
+  content: 'Export :';
+  font-size: .75rem; color: var(--text-muted);
+  margin-right: 2px;
+}

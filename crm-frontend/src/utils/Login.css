@@ -1,0 +1,97 @@
+/* src/pages/Login.css */
+.login-page {
+  display: grid; grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+/* ── Côté gauche sombre ── */
+.login-left {
+  background: var(--bg-sidebar);
+  padding: 40px 48px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+
+.login-brand {
+  display: flex; align-items: center; gap: 10px;
+}
+.login-logo-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--accent); display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 1rem; color: #fff;
+}
+.login-logo-text { font-weight: 600; font-size: 1rem; color: #fff; }
+
+.login-tagline h1 {
+  font-size: 2.2rem; font-weight: 300; line-height: 1.25;
+  color: #fff; margin-bottom: 14px;
+}
+.login-tagline p { font-size: .95rem; color: rgba(255,255,255,.45); line-height: 1.6; }
+
+.login-stats {
+  display: flex; gap: 32px;
+}
+.stat-item { display: flex; flex-direction: column; gap: 2px; }
+.stat-num  { font-size: 1.8rem; font-weight: 600; color: var(--accent); font-family: var(--font-mono); }
+.stat-label { font-size: .75rem; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .06em; }
+
+/* ── Côté droit formulaire ── */
+.login-right {
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center; padding: 40px;
+}
+
+.login-form {
+  width: 100%; max-width: 380px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+
+.form-header h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 4px; }
+.form-header p  { font-size: .875rem; color: var(--text-secondary); }
+
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-field label { font-size: .8rem; font-weight: 500; color: var(--text-secondary); }
+.form-field input {
+  padding: 0 14px; height: 42px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-md); font-size: .9rem;
+  transition: border-color .15s;
+}
+.form-field input:focus { border-color: var(--accent); }
+
+.login-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; background: var(--primary); color: #fff;
+  border-radius: var(--radius-md); font-size: .9rem; font-weight: 500;
+  margin-top: 4px; transition: background .15s;
+}
+.login-btn:hover:not(:disabled)  { background: var(--primary-light); }
+.login-btn:disabled { opacity: .7; cursor: not-allowed; }
+
+@media (max-width: 768px) {
+  .login-page { grid-template-columns: 1fr; }
+  .login-left  { display: none; }
+}
+
+/* ── Logo dans Login ── */
+.login-logo-img {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #fff;
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.form-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.form-logo-img {
+  width: 64px; height: 64px;
+  border-radius: 16px;
+  object-fit: contain;
+  background: var(--bg);
+  padding: 6px;
+  box-shadow: var(--shadow-md);
+}

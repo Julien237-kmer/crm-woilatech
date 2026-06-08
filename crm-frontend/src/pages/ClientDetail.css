@@ -1,0 +1,64 @@
+/* src/pages/ClientDetail.css */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+
+.detail-left  { display: flex; flex-direction: column; gap: 14px; }
+.detail-right { display: flex; flex-direction: column; gap: 14px; }
+.mt-14 { margin-top: 0; }
+
+/* Info list */
+.info-list { display: flex; flex-direction: column; gap: 0; }
+.info-row  { display: flex; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+.info-row:last-child { border-bottom: none; }
+.info-row dt { font-size: .78rem; font-weight: 500; color: var(--text-muted); width: 100px; flex-shrink: 0; padding-top: 1px; }
+.info-row dd { font-size: .875rem; color: var(--text-primary); }
+
+/* Opportunité */
+.opp-grid  { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.opp-item  { display: flex; flex-direction: column; gap: 4px; }
+.opp-label { font-size: .75rem; color: var(--text-muted); font-weight: 500; }
+.opp-value { font-size: 1.1rem; font-weight: 600; font-family: var(--font-mono); }
+
+/* State badge */
+.state-badge {
+  padding: 4px 12px; border-radius: 99px;
+  font-size: .8rem; font-weight: 500;
+}
+
+/* Tasks mini list */
+.tasks-mini-list { display: flex; flex-direction: column; gap: 8px; }
+.task-mini-item  { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
+.task-mini-title { flex: 1; color: var(--text-primary); }
+.task-mini-date  { color: var(--text-muted); font-family: var(--font-mono); font-size: .75rem; }
+
+/* Timeline */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+
+.timeline-entry {
+  display: flex; gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.timeline-entry:last-child { border-bottom: none; }
+
+.timeline-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  margin-top: 5px;
+  background: var(--border-strong);
+}
+.timeline-dot[data-type="interaction"] { background: var(--accent); }
+.timeline-dot[data-type="statut"]      { background: var(--info); }
+
+.timeline-content { flex: 1; min-width: 0; }
+.timeline-header  { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.timeline-icon    { font-size: .9rem; flex-shrink: 0; }
+.timeline-title   { font-size: .875rem; font-weight: 500; flex: 1; }
+.timeline-date    { font-size: .72rem; color: var(--text-muted); white-space: nowrap; font-family: var(--font-mono); }
+.timeline-detail  { font-size: .8rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 4px; }
+.timeline-actor   { font-size: .72rem; color: var(--text-muted); font-style: italic; }
