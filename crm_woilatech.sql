@@ -169,4 +169,18 @@ CREATE TABLE IF NOT EXISTS client_services (
   CONSTRAINT fk_cs_service FOREIGN KEY (service_id) REFERENCES woilatech_services(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ── Pièces jointes (devis, contrats, docs) ───────────────────
+CREATE TABLE IF NOT EXISTS attachments (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  client_id     INT NOT NULL,
+  uploaded_by   INT DEFAULT NULL,
+  file_name     VARCHAR(255) NOT NULL,
+  original_name VARCHAR(255) NOT NULL,
+  mime_type     VARCHAR(120) DEFAULT NULL,
+  size_bytes    INT DEFAULT 0,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_att_client FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE,
+  CONSTRAINT fk_att_user   FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 SET FOREIGN_KEY_CHECKS = 1;
