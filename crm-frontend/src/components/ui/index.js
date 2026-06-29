@@ -1,5 +1,6 @@
 // src/components/ui/index.js
 import React from 'react';
+import { createPortal } from 'react-dom';
 import './index.css';
 
 // ── Button ────────────────────────────────────────────────────
@@ -77,7 +78,7 @@ export function Select({ label, children, ...props }) {
 // ── Modal ─────────────────────────────────────────────────────
 export function Modal({ open, title, onClose, children, footer }) {
   if (!open) return null;
-  return (
+  return createPortal(
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal">
         <div className="modal-header">
@@ -87,7 +88,8 @@ export function Modal({ open, title, onClose, children, footer }) {
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-footer">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

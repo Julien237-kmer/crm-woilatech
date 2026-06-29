@@ -5,7 +5,7 @@ const { pool }         = require('../config/database');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { verifyToken }  = require('../middleware/auth');
 
-// router.use(verifyToken);
+router.use(verifyToken);
 
 // Lister tous les services actifs
 router.get('/', asyncHandler(async (req, res) => {
