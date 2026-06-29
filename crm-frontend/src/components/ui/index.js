@@ -1,6 +1,7 @@
 // src/components/ui/index.js
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { X, Inbox } from 'lucide-react';
 import './index.css';
 
 // ── Button ────────────────────────────────────────────────────
@@ -83,7 +84,7 @@ export function Modal({ open, title, onClose, children, footer }) {
       <div className="modal">
         <div className="modal-header">
           <span className="modal-title">{title}</span>
-          <button className="btn btn-ghost btn-sm" onClick={onClose}>✕</button>
+          <button className="btn btn-ghost btn-sm" onClick={onClose}><X size={18} /></button>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-footer">{footer}</div>}
@@ -94,10 +95,10 @@ export function Modal({ open, title, onClose, children, footer }) {
 }
 
 // ── Empty state ───────────────────────────────────────────────
-export function EmptyState({ icon = '📭', message = 'Aucune donnée', action }) {
+export function EmptyState({ icon, message = 'Aucune donnée', action }) {
   return (
     <div className="empty-state">
-      <span className="empty-state-icon">{icon}</span>
+      <span className="empty-state-icon">{icon || <Inbox size={42} strokeWidth={1.5} />}</span>
       <p>{message}</p>
       {action}
     </div>
@@ -109,6 +110,25 @@ export function PageLoader() {
   return (
     <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh' }}>
       <Spinner size="lg" />
+    </div>
+  );
+}
+
+// ── Skeleton de tableau (chargement) ──────────────────────────
+export function TableSkeleton({ rows = 8, cols = 6 }) {
+  return (
+    <div style={{ padding: '8px 14px' }} aria-busy="true" aria-label="Chargement…">
+      {Array.from({ length: rows }).map((_, r) => (
+        <div key={r} style={{ display:'flex', gap:16, alignItems:'center', padding:'11px 0' }}>
+          {Array.from({ length: cols }).map((_, c) => (
+            <div key={c} className="skeleton" style={{
+              height: 14,
+              flex: c === 0 ? '2' : '1',
+              maxWidth: c === 0 ? 220 : 140,
+            }} />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

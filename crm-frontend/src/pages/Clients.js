@@ -1,9 +1,10 @@
 // src/pages/Clients.js — Hiérarchie visuelle claire
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Search, Pencil, Trash2, Building2, User, ChevronLeft, ChevronRight, UserSearch } from 'lucide-react';
 import { clientsAPI } from '../api';
 import { usePaginatedFetch } from '../hooks/useFetch';
-import { Button, Badge, EmptyState, Modal, Field, Select } from '../components/ui';
+import { Button, Badge, EmptyState, Modal, Field, Select, TableSkeleton } from '../components/ui';
 import { ExportGroup } from '../components/ui/ExportButton';
 import { exportClientsPDF, exportClientsExcel } from '../utils/exportService';
 import toast from 'react-hot-toast';
@@ -46,7 +47,7 @@ function FormSection({ num, title, badge, children }) {
       {/* Corps de section avec accent gauche */}
       <div style={{
   background:'#FFFFFF',
-  border:'1px solid rgba(99,102,241,.08)',
+  border:'1px solid rgba(82,183,136,.08)',
   borderRadius:'16px',
   padding:'18px',
   display:'flex',
@@ -192,7 +193,7 @@ function ClientForm({ initial = {}, onSubmit, onClose, loading }) {
                   background: on ? 'var(--primary-soft)' : 'var(--bg-card)',
                   display:'flex', flexDirection:'column', alignItems:'center', gap:3,
                   boxShadow: on
-  ? '0 8px 20px rgba(99,102,241,.18)'
+  ? '0 8px 20px rgba(82,183,136,.18)'
   : '0 2px 8px rgba(15,23,42,.04)',
                   transition:'all .15s',
                 }}>
@@ -308,8 +309,11 @@ export default function Clients() {
 
       <div className="page-body">
         <div className="filters-bar">
-          <input className="search-input" placeholder="🔍  Nom, email, entreprise…"
-            value={filters.search} onChange={e => setFilter('search', e.target.value)} />
+          <div className="search-wrap" style={{ position:'relative', flex:1 }}>
+            <Search size={16} style={{ position:'absolute', left:14, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', pointerEvents:'none' }} />
+            <input className="search-input" style={{ paddingLeft:38, width:'100%' }} placeholder="Nom, email, entreprise…"
+              value={filters.search} onChange={e => setFilter('search', e.target.value)} />
+          </div>
           <div className="type-tabs">
             {['','PROSPECT','ACTIF','INACTIF'].map(t => (
               <button key={t} className={`type-tab ${filters.type === t ? 'active' : ''}`}
@@ -320,9 +324,9 @@ export default function Clients() {
 
         <div className="card" style={{ padding:0, overflow:'hidden' }}>
           {loading
-            ? <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:180 }}><span className="spinner spinner-lg" /></div>
+            ? <TableSkeleton rows={8} cols={6} />
             : data.length === 0
-              ? <EmptyState icon="👤" message="Aucun client trouvé" action={<Button onClick={openCreate}>Créer le premier prospect</Button>} />
+              ? <EmptyState icon={<UserSearch size={42} strokeWidth={1.5} />} message="Aucun client trouvé" action={<Button onClick={openCreate}>Créer le premier prospect</Button>} />
               : (
               <div className="table-wrap">
                 <table className="table">
@@ -339,7 +343,7 @@ export default function Clients() {
                             </div>
                           </div>
                         </td>
-                        <td><span className="contact-type-badge">{c.company ? '🏢' : '👤'} {c.company ? 'Entreprise' : 'Particulier'}</span></td>
+                        <td><span className="contact-type-badge" style={{ display:'inline-flex', alignItems:'center', gap:5 }}>{c.company ? <Building2 size={13} /> : <User size={13} />} {c.company ? 'Entreprise' : 'Particulier'}</span></td>
                         <td style={{ fontSize:'.82rem' }}>
                           {c.company ? <div><div style={{ fontWeight:500 }}>{c.company}</div>{c.company_sector && <div style={{ fontSize:'.72rem', color:'var(--text-muted)' }}>{c.company_sector}</div>}</div> : <span style={{ color:'var(--text-muted)' }}>—</span>}
                         </td>
@@ -350,8 +354,8 @@ export default function Clients() {
                         <td><div className="prob-cell"><div className="prob-bar-bg"><div className="prob-bar-fill" style={{ width:`${c.probability}%` }} /></div><span>{c.probability}%</span></div></td>
                         <td onClick={e => e.stopPropagation()}>
                           <div style={{ display:'flex', gap:3 }}>
-                            <button className="btn btn-ghost btn-sm" onClick={e => openEdit(c,e)}>✎</button>
-                            <button className="btn btn-ghost btn-sm" style={{ color:'var(--danger)' }} onClick={e => handleDelete(c.id,e)}>✕</button>
+                            <button className="btn btn-ghost btn-sm" title="Modifier" onClick={e => openEdit(c,e)}><Pencil size={15} /></button>
+                            <button className="btn btn-ghost btn-sm" title="Supprimer" style={{ color:'var(--danger)' }} onClick={e => handleDelete(c.id,e)}><Trash2 size={15} /></button>
                           </div>
                         </td>
                       </tr>
@@ -362,9 +366,9 @@ export default function Clients() {
             )}
           {totalPages > 1 && (
             <div className="pagination">
-              <button className="btn btn-secondary btn-sm" disabled={filters.page===1} onClick={() => setFilter('page',filters.page-1)}>‹</button>
+              <button className="btn btn-secondary btn-sm" disabled={filters.page===1} onClick={() => setFilter('page',filters.page-1)}><ChevronLeft size={16} /></button>
               <span className="pagination-info">Page {filters.page} / {totalPages}</span>
-              <button className="btn btn-secondary btn-sm" disabled={filters.page===totalPages} onClick={() => setFilter('page',filters.page+1)}>›</button>
+              <button className="btn btn-secondary btn-sm" disabled={filters.page===totalPages} onClick={() => setFilter('page',filters.page+1)}><ChevronRight size={16} /></button>
             </div>
           )}
         </div>

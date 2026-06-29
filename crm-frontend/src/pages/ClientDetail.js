@@ -1,7 +1,8 @@
 // src/pages/ClientDetail.js
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { clientsAPI, interactionsAPI } from '../api';
+import { ArrowLeft, Paperclip, Upload, Download, Trash2, FileText } from 'lucide-react';
+import { clientsAPI, interactionsAPI, attachmentsAPI } from '../api';
 import { useFetch } from '../hooks/useFetch';
 import { Button, Badge, Card, Modal, Field, Select, PageLoader } from '../components/ui';
 import { format } from 'date-fns';
@@ -10,6 +11,84 @@ import toast from 'react-hot-toast';
 import './ClientDetail.css';
 
 const TYPE_ICON = { APPEL:'', EMAIL:'', REUNION:'', NOTE:'', AUTRE:'' };
+
+function humanSize(bytes) {
+  if (!bytes) return '';
+  const u = ['o', 'Ko', 'Mo', 'Go'];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  return `${(bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0)} ${u[i]}`;
+}
+
+function AttachmentsCard({ clientId }) {
+  const { data: files, loading, refetch } = useFetch(() => attachmentsAPI.getByClient(clientId), [clientId]);
+  const [uploading, setUploading] = useState(false);
+  const inputRef = useRef(null);
+
+  const onPick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { toast.error('Fichier trop volumineux (max 10 Mo)'); return; }
+    setUploading(true);
+    try {
+      await attachmentsAPI.upload(clientId, file);
+      toast.success('Pièce jointe ajoutée');
+      refetch();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Échec de l'upload");
+    } finally { setUploading(false); }
+  };
+
+  const onDelete = async (id) => {
+    if (!window.confirm('Supprimer cette pièce jointe ?')) return;
+    try { await attachmentsAPI.remove(id); toast.success('Pièce jointe supprimée'); refetch(); }
+    catch { toast.error('Échec de la suppression'); }
+  };
+
+  return (
+    <Card
+      title={`Documents${files?.length ? ` (${files.length})` : ''}`}
+      className="mt-14"
+      action={
+        <button className="btn btn-secondary btn-sm" disabled={uploading} onClick={() => inputRef.current?.click()}>
+          {uploading ? <span className="spinner spinner-sm" /> : <Upload size={14} />} Ajouter
+        </button>
+      }
+    >
+      <input ref={inputRef} type="file" hidden onChange={onPick}
+        accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.csv" />
+
+      {loading ? (
+        <p style={{ fontSize:'var(--text-sm)', color:'var(--text-muted)' }}>Chargement…</p>
+      ) : !files || files.length === 0 ? (
+        <div className="att-empty">
+          <Paperclip size={26} strokeWidth={1.5} style={{ opacity:.35 }} />
+          <p>Aucun document. Ajoutez un devis, un contrat…</p>
+        </div>
+      ) : (
+        <ul className="att-list">
+          {files.map(f => (
+            <li key={f.id} className="att-item">
+              <FileText size={18} className="att-icon" />
+              <div className="att-info">
+                <a className="att-name" href={attachmentsAPI.fileUrl(f.file_name)} target="_blank" rel="noreferrer">
+                  {f.original_name}
+                </a>
+                <span className="att-meta">{humanSize(f.size_bytes)}{f.uploaded_by_name ? ` · ${f.uploaded_by_name}` : ''}</span>
+              </div>
+              <a className="btn btn-ghost btn-sm" href={attachmentsAPI.fileUrl(f.file_name)} target="_blank" rel="noreferrer" title="Télécharger">
+                <Download size={15} />
+              </a>
+              <button className="btn btn-ghost btn-sm" style={{ color:'var(--danger)' }} title="Supprimer" onClick={() => onDelete(f.id)}>
+                <Trash2 size={15} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
 
 function TimelineEntry({ entry }) {
   const date = new Date(entry.entry_date);
@@ -70,7 +149,7 @@ export default function ClientDetail() {
       {/* Header */}
       <div className="page-header">
         <div style={{ display:'flex', alignItems:'center', gap:12 }}>
-          <button className="btn btn-ghost btn-sm" onClick={() => navigate(-1)}>← Retour</button>
+          <button className="btn btn-ghost btn-sm" style={{ display:'inline-flex', alignItems:'center', gap:5 }} onClick={() => navigate(-1)}><ArrowLeft size={15} /> Retour</button>
           <div>
             <h1 className="page-title">{client.first_name} {client.last_name}</h1>
             <p className="page-subtitle">{client.company || 'Particulier'}</p>
@@ -128,6 +207,9 @@ export default function ClientDetail() {
               <p style={{ fontSize:'.875rem', color:'var(--text-secondary)', lineHeight:1.6 }}>{client.notes}</p>
             </Card>
           )}
+
+          {/* Pièces jointes */}
+          <AttachmentsCard clientId={id} />
 
           {/* Tâches liées */}
           {client.tasks?.length > 0 && (

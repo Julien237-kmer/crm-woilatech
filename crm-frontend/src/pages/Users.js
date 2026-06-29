@@ -1,9 +1,14 @@
 // src/pages/Users.js
 import React, { useState } from 'react';
+import {
+  KeyRound, Plus, Pencil, Trash2, Power, LogIn,
+  Eye, Search, ChevronLeft, ChevronRight, Pause, Play, UserPlus,
+  CheckCircle2, XCircle, Shield, Briefcase, Zap, UserCheck,
+} from 'lucide-react';
 import { usePaginatedFetch, useFetch } from '../hooks/useFetch';
 import { usersAPI } from '../api';
 import {
-  Button, Badge, Modal, Field, Select, EmptyState, PageLoader,
+  Button, Badge, Modal, Field, Select, EmptyState, PageLoader, TableSkeleton,
 } from '../components/ui';
 import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -109,7 +114,7 @@ function ResetPasswordModal({ user, onClose }) {
       }
     >
       <div className="reset-info">
-        <span className="reset-icon">🔑</span>
+        <span className="reset-icon"><KeyRound size={20} /></span>
         <p>Ce mot de passe sera appliqué immédiatement. L'utilisateur devra se reconnecter.</p>
       </div>
       <Field label="Nouveau mot de passe *" type="password"
@@ -127,8 +132,8 @@ function UserDetailModal({ user, onClose }) {
   );
 
   const ACTION_ICON = {
-    CREATE: '➕', UPDATE: '✏️', DELETE: '🗑️',
-    TOGGLE_ACTIVE: '⚡', RESET_PASSWORD: '🔑', LOGIN: '🔐',
+    CREATE: <Plus size={14} />, UPDATE: <Pencil size={14} />, DELETE: <Trash2 size={14} />,
+    TOGGLE_ACTIVE: <Power size={14} />, RESET_PASSWORD: <KeyRound size={14} />, LOGIN: <LogIn size={14} />,
   };
 
   return (
@@ -263,23 +268,27 @@ export default function Users() {
         {/* ── Stats ── */}
         {stats && (
           <div className="u-stats-row">
-            <StatCard label="Comptes actifs"     value={stats.active}        color="var(--success)" icon="✓" />
-            <StatCard label="Comptes inactifs"   value={stats.inactive}      color="var(--danger)"  icon="✕" />
-            <StatCard label="Admins"             value={stats.admins}        color="#EF4444"        icon="◈" />
-            <StatCard label="Managers"           value={stats.managers}      color="#8B5CF6"        icon="◉" />
-            <StatCard label="Commerciaux"        value={stats.commerciaux}   color="var(--info)"    icon="◎" />
-            <StatCard label="Actifs cette semaine" value={stats.active_this_week} color="var(--accent)" icon="⚡" />
+            <StatCard label="Comptes actifs"     value={stats.active}        color="var(--success)" icon={<CheckCircle2 size={18} />} />
+            <StatCard label="Comptes inactifs"   value={stats.inactive}      color="var(--danger)"  icon={<XCircle size={18} />} />
+            <StatCard label="Admins"             value={stats.admins}        color="#EF4444"        icon={<Shield size={18} />} />
+            <StatCard label="Managers"           value={stats.managers}      color="#8B5CF6"        icon={<Briefcase size={18} />} />
+            <StatCard label="Commerciaux"        value={stats.commerciaux}   color="var(--info)"    icon={<UserCheck size={18} />} />
+            <StatCard label="Actifs cette semaine" value={stats.active_this_week} color="var(--accent)" icon={<Zap size={18} />} />
           </div>
         )}
 
         {/* ── Filtres ── */}
         <div className="filters-bar" style={{ marginBottom: 14 }}>
-          <input
-            className="search-input"
-            placeholder="🔍  Rechercher un nom ou un email…"
-            value={filters.search}
-            onChange={e => setFilter('search', e.target.value)}
-          />
+          <div className="search-wrap" style={{ position:'relative', flex:1 }}>
+            <Search size={16} style={{ position:'absolute', left:14, top:'50%', transform:'translateY(-50%)', color:'var(--text-muted)', pointerEvents:'none' }} />
+            <input
+              className="search-input"
+              style={{ paddingLeft:38, width:'100%' }}
+              placeholder="Rechercher un nom ou un email…"
+              value={filters.search}
+              onChange={e => setFilter('search', e.target.value)}
+            />
+          </div>
           <select className="field-input" style={{ width: 'auto' }}
             value={filters.roleId} onChange={e => setFilter('roleId', e.target.value)}>
             <option value="">Tous les rôles</option>
@@ -296,11 +305,9 @@ export default function Users() {
         {/* ── Table ── */}
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           {loading ? (
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:240 }}>
-              <span className="spinner spinner-lg" />
-            </div>
+            <TableSkeleton rows={8} cols={7} />
           ) : data.length === 0 ? (
-            <EmptyState icon="👤" message="Aucun utilisateur trouvé"
+            <EmptyState icon={<UserPlus size={42} strokeWidth={1.5} />} message="Aucun utilisateur trouvé"
               action={<Button onClick={openCreate}>Créer le premier compte</Button>} />
           ) : (
             <div className="table-wrap">
@@ -379,22 +386,22 @@ export default function Users() {
                         <td>
                           <div className="u-actions">
                             <button className="btn btn-ghost btn-sm"
-                              onClick={() => setDetailUser(u)} title="Voir les détails">👁</button>
+                              onClick={() => setDetailUser(u)} title="Voir les détails"><Eye size={15} /></button>
                             <button className="btn btn-ghost btn-sm"
-                              onClick={() => openEdit(u)} title="Modifier">✎</button>
+                              onClick={() => openEdit(u)} title="Modifier"><Pencil size={15} /></button>
                             <button className="btn btn-ghost btn-sm"
-                              onClick={() => setResetUser(u)} title="Réinitialiser le mot de passe">🔑</button>
+                              onClick={() => setResetUser(u)} title="Réinitialiser le mot de passe"><KeyRound size={15} /></button>
                             <button
                               className={`btn btn-ghost btn-sm ${u.is_active ? 'text-warn' : 'text-success'}`}
                               onClick={() => handleToggleActive(u)}
                               disabled={isSelf}
                               title={u.is_active ? 'Désactiver' : 'Activer'}>
-                              {u.is_active ? '⏸' : '▶'}
+                              {u.is_active ? <Pause size={15} /> : <Play size={15} />}
                             </button>
                             <button className="btn btn-ghost btn-sm text-danger"
                               onClick={() => handleDelete(u)}
                               disabled={isSelf}
-                              title="Supprimer">✕</button>
+                              title="Supprimer"><Trash2 size={15} /></button>
                           </div>
                         </td>
                       </tr>
@@ -410,11 +417,11 @@ export default function Users() {
             <div className="pagination">
               <button className="btn btn-secondary btn-sm"
                 disabled={filters.page === 1}
-                onClick={() => setFilter('page', filters.page - 1)}>‹ Précédent</button>
+                onClick={() => setFilter('page', filters.page - 1)}><ChevronLeft size={15} /> Précédent</button>
               <span className="pagination-info">Page {filters.page} / {totalPages}</span>
               <button className="btn btn-secondary btn-sm"
                 disabled={filters.page === totalPages}
-                onClick={() => setFilter('page', filters.page + 1)}>Suivant ›</button>
+                onClick={() => setFilter('page', filters.page + 1)}>Suivant <ChevronRight size={15} /></button>
             </div>
           )}
         </div>

@@ -246,8 +246,8 @@
   background:
     linear-gradient(
       135deg,
-      #6366F1,
-      #8B5CF6
+      #2D6A4F,
+      #1B4332
     );
 
   color: white;
@@ -263,7 +263,7 @@
   justify-content: center;
 
   box-shadow:
-    0 8px 18px rgba(99,102,241,.24);
+    0 8px 18px rgba(82,183,136,.24);
 }
 
 /* ===== CLIENT INFO ===== */
@@ -314,10 +314,10 @@
 .search-input:focus {
 
   border-color:
-    #6366F1;
+    #2D6A4F;
 
   box-shadow:
-    0 0 0 4px rgba(99,102,241,.12);
+    0 0 0 4px rgba(82,183,136,.12);
 }
 
 /* ===== FILTER TABS ===== */
@@ -345,14 +345,14 @@
   background:
     linear-gradient(
       135deg,
-      #6366F1,
-      #8B5CF6
+      #2D6A4F,
+      #1B4332
     );
 
   border: none;
 
   box-shadow:
-    0 8px 20px rgba(99,102,241,.22);
+    0 8px 20px rgba(82,183,136,.22);
 }
 
 /* ===== STATE PILL ===== */
@@ -391,8 +391,8 @@
   background:
     linear-gradient(
       90deg,
-      #6366F1,
-      #8B5CF6
+      #2D6A4F,
+      #1B4332
     );
 }
 
@@ -419,7 +419,7 @@
 .btn.btn-ghost.btn-sm:hover {
 
   background:
-    rgba(99,102,241,.08);
+    rgba(82,183,136,.08);
 
   transform:
     scale(1.08);
@@ -447,17 +447,17 @@
   border-radius: 999px;
 
   background:
-    rgba(99,102,241,.08);
+    rgba(82,183,136,.08);
 
   color:
-    #4F46E5;
+    #1B4332;
 
   font-size: .7rem;
 
   font-weight: 600;
 
   border:
-    1px solid rgba(99,102,241,.08);
+    1px solid rgba(82,183,136,.08);
 }
 
 /* ===== FILTER BAR ===== */

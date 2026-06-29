@@ -1,6 +1,7 @@
 // src/components/ui/ExportButton.js
 // Bouton d'export réutilisable — gère le loading et les erreurs
 import React, { useState } from 'react';
+import { Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export function ExportButton({ label, icon, onClick, variant = 'secondary' }) {
@@ -41,13 +42,13 @@ export function ExportGroup({ onPDF, onExcel, disabled }) {
     <div className="export-group">
       <ExportButton
         label="PDF"
-        icon="⬇"
+        icon={<Download size={15} />}
         onClick={onPDF}
         variant="secondary"
       />
       <ExportButton
         label="Excel"
-        icon="⬇"
+        icon={<Download size={15} />}
         onClick={onExcel}
         variant="secondary"
       />

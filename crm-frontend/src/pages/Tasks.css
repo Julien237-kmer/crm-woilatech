@@ -43,3 +43,26 @@
 /* Actions */
 .task-actions { display: flex; gap: 2px; flex-shrink: 0; opacity: 0; transition: opacity .15s; }
 .task-item:hover .task-actions { opacity: 1; }
+
+/* ── Bascule de vue Liste / Calendrier ────────────────────── */
+.view-toggle {
+  display: inline-flex;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 3px;
+}
+.view-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  font-size: var(--text-sm); font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  transition: background .15s ease, color .15s ease;
+}
+.view-btn:hover { color: var(--primary); }
+.view-btn.active {
+  background: var(--primary);
+  color: #fff;
+}

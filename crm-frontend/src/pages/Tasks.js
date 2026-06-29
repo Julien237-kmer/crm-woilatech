@@ -1,8 +1,10 @@
 // src/pages/Tasks.js — VERSION FINALE AVEC EXPORT
 import React, { useState } from 'react';
+import { Pencil, Trash2, Check, Calendar, User, ArrowRight, ChevronLeft, ChevronRight, ListChecks, List, CalendarDays } from 'lucide-react';
 import { tasksAPI } from '../api';
+import TaskCalendar from '../components/TaskCalendar';
 import { usePaginatedFetch } from '../hooks/useFetch';
-import { Button, Badge, Modal, Field, Select, EmptyState } from '../components/ui';
+import { Button, Badge, Modal, Field, Select, EmptyState, TableSkeleton } from '../components/ui';
 import { ExportGroup } from '../components/ui/ExportButton';
 import { exportTasksPDF, exportTasksExcel } from '../utils/exportService';
 import { format, isToday, isPast, parseISO } from 'date-fns';
@@ -11,7 +13,10 @@ import toast from 'react-hot-toast';
 import './Tasks.css';
 import '../components/ui/ExportButton.css';
 
-const PRIORITY_ICON = { HAUTE:'🔴', NORMALE:'🟡', BASSE:'🟢' };
+const PRIORITY_COLOR = { HAUTE:'#EF4444', NORMALE:'#F59E0B', BASSE:'#10B981' };
+const PriorityDot = ({ level }) => (
+  <span style={{ display:'inline-block', width:8, height:8, borderRadius:'50%', background:PRIORITY_COLOR[level] || '#94A3B8' }} />
+);
 const STATUS_LABEL  = { EN_ATTENTE:'En attente', EN_COURS:'En cours', TERMINEE:'Terminée', ANNULEE:'Annulée' };
 
 function TaskForm({ initial={}, onSubmit, onClose, loading }) {
@@ -30,9 +35,9 @@ function TaskForm({ initial={}, onSubmit, onClose, loading }) {
       <Field label="Description" textarea value={form.description} onChange={set('description')} />
       <div className="form-row-2">
         <Select label="Priorité" value={form.priority} onChange={set('priority')}>
-          <option value="HAUTE">🔴 Haute</option>
-          <option value="NORMALE">🟡 Normale</option>
-          <option value="BASSE">🟢 Basse</option>
+          <option value="HAUTE">Haute</option>
+          <option value="NORMALE">Normale</option>
+          <option value="BASSE">Basse</option>
         </Select>
         <Select label="Statut" value={form.status} onChange={set('status')}>
           <option value="EN_ATTENTE">En attente</option>
@@ -57,6 +62,7 @@ function TaskForm({ initial={}, onSubmit, onClose, loading }) {
 
 export default function Tasks() {
   const [filters, setFilters] = useState({ page:1, limit:25, status:'', priority:'', today:'' });
+  const [view, setView] = useState('list');
   const [showModal, setShowModal] = useState(false);
   const [editTask, setEditTask]   = useState(null);
   const [saving, setSaving]       = useState(false);
@@ -80,7 +86,7 @@ export default function Tasks() {
 
   const handleComplete = async (task, e) => {
     e.stopPropagation();
-    try { await tasksAPI.update(task.id, { status:'TERMINEE' }); toast.success('Tâche terminée ✓'); refetch(); } catch {}
+    try { await tasksAPI.update(task.id, { status:'TERMINEE' }); toast.success('Tâche terminée'); refetch(); } catch {}
   };
 
   const handleDelete = async (id, e) => {
@@ -113,6 +119,15 @@ export default function Tasks() {
           <p className="page-subtitle">{total} tâche{total>1?'s':''} • {todayCount} aujourd'hui</p>
         </div>
         <div style={{ display:'flex', gap:10, alignItems:'center' }}>
+          {/* ── Bascule Liste / Calendrier ── */}
+          <div className="view-toggle">
+            <button className={`view-btn ${view==='list'?'active':''}`} onClick={() => setView('list')} title="Vue liste">
+              <List size={15} /> Liste
+            </button>
+            <button className={`view-btn ${view==='calendar'?'active':''}`} onClick={() => setView('calendar')} title="Vue calendrier">
+              <CalendarDays size={15} /> Calendrier
+            </button>
+          </div>
           {/* ── EXPORT ── */}
           <ExportGroup
             onPDF={async () => exportTasksPDF(await fetchAll())}
@@ -123,12 +138,16 @@ export default function Tasks() {
       </div>
 
       <div className="page-body">
+        {view === 'calendar' ? (
+          <TaskCalendar onSelect={(t) => { setEditTask(t); setShowModal(true); }} />
+        ) : (
+        <>
         {/* Filtres rapides */}
         <div className="filters-bar" style={{ marginBottom:14 }}>
           <div className="type-tabs">
             {[
               { label:'Toutes', action:() => setFilters(f=>({...f,status:'',today:'',page:1})), active: !filters.status && !filters.today },
-              { label:"📅 Aujourd'hui", action:() => setFilters(f=>({...f,today:'true',status:'',page:1})), active: filters.today==='true' },
+              { label:(<span style={{ display:'inline-flex', alignItems:'center', gap:5 }}><Calendar size={13} /> Aujourd'hui</span>), action:() => setFilters(f=>({...f,today:'true',status:'',page:1})), active: filters.today==='true' },
               ...['EN_ATTENTE','EN_COURS','TERMINEE'].map(s=>({
                 label: STATUS_LABEL[s],
                 action: () => setFilters(f=>({...f,status:s,today:'',page:1})),
@@ -142,7 +161,9 @@ export default function Tasks() {
             {['','HAUTE','NORMALE','BASSE'].map(p => (
               <button key={p} className={`type-tab ${filters.priority===p?'active':''}`}
                 onClick={() => setFilter('priority',p)}>
-                {p ? `${PRIORITY_ICON[p]} ${p}` : 'Toutes priorités'}
+                {p
+                  ? <span style={{ display:'inline-flex', alignItems:'center', gap:6 }}><PriorityDot level={p} /> {p}</span>
+                  : 'Toutes priorités'}
               </button>
             ))}
           </div>
@@ -150,9 +171,9 @@ export default function Tasks() {
 
         <div className="card" style={{ padding:0, overflow:'hidden' }}>
           {loading
-            ? <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:200 }}><span className="spinner spinner-lg" /></div>
+            ? <TableSkeleton rows={6} cols={4} />
             : data.length === 0
-              ? <EmptyState icon="✅" message="Aucune tâche trouvée" action={<Button onClick={openCreate}>Créer une tâche</Button>} />
+              ? <EmptyState icon={<ListChecks size={42} strokeWidth={1.5} />} message="Aucune tâche trouvée" action={<Button onClick={openCreate}>Créer une tâche</Button>} />
               : (
               <div className="tasks-list">
                 {data.map(t => {
@@ -163,33 +184,33 @@ export default function Tasks() {
                         className={`task-check ${done?'task-check-done':''}`}
                         onClick={e => !done && handleComplete(t, e)}
                         title={done ? 'Terminée' : 'Marquer comme terminée'}>
-                        {done ? '✓' : ''}
+                        {done && <Check size={15} strokeWidth={3} />}
                       </button>
                       <div className="task-body">
                         <div className="task-top">
                           <span className={`task-title ${done?'task-title-done':''}`}>{t.title}</span>
                           <div className="task-badges">
-                            <span className={`badge priority-${t.priority?.toLowerCase()}`}>
-                              {PRIORITY_ICON[t.priority]} {t.priority}
+                            <span className={`badge priority-${t.priority?.toLowerCase()}`} style={{ display:'inline-flex', alignItems:'center', gap:5 }}>
+                              <PriorityDot level={t.priority} /> {t.priority}
                             </span>
                             <Badge label={t.status} />
                           </div>
                         </div>
                         {t.description && <p className="task-desc">{t.description}</p>}
                         <div className="task-meta">
-                          {t.client_first && <span className="task-client">👤 {t.client_first} {t.client_last}</span>}
-                          <span className="task-assignee">→ {t.assigned_to_name}</span>
-                          <span className="task-due" style={done ? {} : getDueDateStyle(t.due_date)}>
-                            📅 {format(parseISO(t.due_date), 'dd MMM yyyy', { locale:fr })}
+                          {t.client_first && <span className="task-client" style={{ display:'inline-flex', alignItems:'center', gap:5 }}><User size={13} /> {t.client_first} {t.client_last}</span>}
+                          <span className="task-assignee" style={{ display:'inline-flex', alignItems:'center', gap:5 }}><ArrowRight size={13} /> {t.assigned_to_name}</span>
+                          <span className="task-due" style={{ display:'inline-flex', alignItems:'center', gap:5, ...(done ? {} : getDueDateStyle(t.due_date)) }}>
+                            <Calendar size={13} /> {format(parseISO(t.due_date), 'dd MMM yyyy', { locale:fr })}
                             {isToday(parseISO(t.due_date)) && " — Aujourd'hui"}
                             {isPast(parseISO(t.due_date)) && !isToday(parseISO(t.due_date)) && !done && ' — En retard'}
                           </span>
                         </div>
                       </div>
                       <div className="task-actions">
-                        <button className="btn btn-ghost btn-sm" onClick={e => openEdit(t, e)}>✎</button>
-                        <button className="btn btn-ghost btn-sm" style={{ color:'var(--danger)' }}
-                          onClick={e => handleDelete(t.id, e)}>✕</button>
+                        <button className="btn btn-ghost btn-sm" title="Modifier" onClick={e => openEdit(t, e)}><Pencil size={15} /></button>
+                        <button className="btn btn-ghost btn-sm" title="Supprimer" style={{ color:'var(--danger)' }}
+                          onClick={e => handleDelete(t.id, e)}><Trash2 size={15} /></button>
                       </div>
                     </div>
                   );
@@ -199,12 +220,14 @@ export default function Tasks() {
 
           {totalPages > 1 && (
             <div className="pagination">
-              <button className="btn btn-secondary btn-sm" disabled={filters.page===1} onClick={() => setFilter('page',filters.page-1)}>‹ Précédent</button>
+              <button className="btn btn-secondary btn-sm" disabled={filters.page===1} onClick={() => setFilter('page',filters.page-1)}><ChevronLeft size={15} /> Précédent</button>
               <span className="pagination-info">Page {filters.page} / {totalPages}</span>
-              <button className="btn btn-secondary btn-sm" disabled={filters.page===totalPages} onClick={() => setFilter('page',filters.page+1)}>Suivant ›</button>
+              <button className="btn btn-secondary btn-sm" disabled={filters.page===totalPages} onClick={() => setFilter('page',filters.page+1)}>Suivant <ChevronRight size={15} /></button>
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
 
       <Modal open={showModal} title={editTask ? 'Modifier la tâche' : 'Nouvelle tâche'} onClose={closeModal}>

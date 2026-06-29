@@ -1,6 +1,7 @@
 // src/components/ui/ServiceSelector.js
 // Sélecteur multi-services WoilaTech avec cases à cocher groupées
 import React from 'react';
+import { Check } from 'lucide-react';
 import './ServiceSelector.css';
 
 const SERVICES = [
@@ -69,7 +70,7 @@ export function ServiceSelector({ selected = [], onChange }) {
                     />
                     <span className="ss-icon">{service.icon}</span>
                     <span className="ss-name">{service.name}</span>
-                    {isChecked && <span className="ss-check">✓</span>}
+                    {isChecked && <span className="ss-check"><Check size={14} strokeWidth={3} /></span>}
                   </label>
                 );
               })}

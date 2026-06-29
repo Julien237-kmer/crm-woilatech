@@ -1,22 +1,28 @@
 // src/components/layout/AppLayout.js
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard, Users as UsersIcon, KanbanSquare, CheckSquare,
+  MessagesSquare, BarChart3, UserCog, ScrollText,
+  ChevronLeft, ChevronRight, LogOut,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import NotificationBell from './NotificationBell';
 import logo from '../../assets/logo.png';
 import './AppLayout.css';
 
 const NAV = [
-  { to: '/dashboard',    icon: '',  label: 'Tableau de bord' },
-  { to: '/clients',      icon: '',  label: 'Clients'         },
-  { to: '/kanban',       icon: '',  label: 'Pipeline Kanban' },
-  { to: '/tasks',        icon: '',  label: 'Tâches'          },
-  { to: '/interactions', icon: '',  label: 'Interactions'    },
-  { to: '/reporting',    icon: '',  label: 'Reporting'       },
+  { to: '/dashboard',    icon: LayoutDashboard, label: 'Tableau de bord' },
+  { to: '/clients',      icon: UsersIcon,       label: 'Clients'         },
+  { to: '/kanban',       icon: KanbanSquare,    label: 'Pipeline Kanban' },
+  { to: '/tasks',        icon: CheckSquare,     label: 'Tâches'          },
+  { to: '/interactions', icon: MessagesSquare,  label: 'Interactions'    },
+  { to: '/reporting',    icon: BarChart3,       label: 'Reporting'       },
 ];
 
 const ADMIN_NAV = [
-  { to: '/users',        icon: '',  label: 'Utilisateurs'    },
-  { to: '/logs',         icon: '',  label: 'Journal'         },
+  { to: '/users',        icon: UserCog,         label: 'Utilisateurs'    },
+  { to: '/logs',         icon: ScrollText,      label: 'Journal'         },
 ];
 
 export default function AppLayout() {
@@ -33,15 +39,16 @@ export default function AppLayout() {
         <div className="sidebar-logo">
           <img src={logo} alt="WoilaTech Logo" className="logo-img" />
           {!collapsed && <span className="logo-text">WoilaTech</span>}
+          {!collapsed && <div style={{ marginLeft:'auto' }}><NotificationBell /></div>}
         </div>
 
         <nav className="sidebar-nav">
           <div className="nav-section-label">{!collapsed && 'NAVIGATION'}</div>
-          {NAV.map(({ to, icon, label }) => (
+          {NAV.map(({ to, icon: Icon, label }) => (
             <NavLink key={to} to={to} className={({ isActive }) =>
               `nav-item ${isActive ? 'nav-item-active' : ''}`
             }>
-              <span className="nav-icon">{icon}</span>
+              <span className="nav-icon"><Icon size={18} strokeWidth={2} /></span>
               {!collapsed && <span className="nav-label">{label}</span>}
             </NavLink>
           ))}
@@ -51,11 +58,11 @@ export default function AppLayout() {
               <div className="nav-section-label" style={{ marginTop: 16 }}>
                 {!collapsed && 'ADMINISTRATION'}
               </div>
-              {ADMIN_NAV.map(({ to, icon, label }) => (
+              {ADMIN_NAV.map(({ to, icon: Icon, label }) => (
                 <NavLink key={to} to={to} className={({ isActive }) =>
                   `nav-item ${isActive ? 'nav-item-active' : ''}`
                 }>
-                  <span className="nav-icon">{icon}</span>
+                  <span className="nav-icon"><Icon size={18} strokeWidth={2} /></span>
                   {!collapsed && <span className="nav-label">{label}</span>}
                 </NavLink>
               ))}
@@ -76,7 +83,8 @@ export default function AppLayout() {
             )}
           </div>
           <button className="btn btn-ghost btn-sm" onClick={handleLogout} title="Déconnexion">
-            Déconnexion
+            <LogOut size={15} strokeWidth={2} />
+            {!collapsed && 'Déconnexion'}
           </button>
         </div>
 
@@ -85,7 +93,7 @@ export default function AppLayout() {
           onClick={() => setCollapsed(c => !c)}
           title={collapsed ? 'Agrandir' : 'Réduire'}
         >
-          {collapsed ? '›' : '‹'}
+          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </aside>
 

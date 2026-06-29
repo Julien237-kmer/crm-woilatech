@@ -94,4 +94,25 @@ export const usersAPI = {
   remove:         (id)              => api.delete(`/users/${id}`),
 };
 
+// ── Pièces jointes ────────────────────────────────────────────
+const ORIGIN = (process.env.REACT_APP_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+export const attachmentsAPI = {
+  getByClient: (clientId)        => api.get(`/attachments/client/${clientId}`),
+  upload:      (clientId, file)  => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return api.post(`/attachments/client/${clientId}`, fd);
+  },
+  remove:      (id)              => api.delete(`/attachments/${id}`),
+  fileUrl:     (fileName)        => `${ORIGIN}/uploads/${fileName}`,
+};
+
+// ── Notifications ─────────────────────────────────────────────
+export const notificationsAPI = {
+  getAll:      ()   => api.get('/notifications'),
+  unreadCount: ()   => api.get('/notifications/unread-count'),
+  markRead:    (id) => api.patch(`/notifications/${id}/read`),
+  markAllRead: ()   => api.patch('/notifications/read-all'),
+};
+
 export default api;

@@ -39,10 +39,19 @@
   --font-sans:      'DM Sans', sans-serif;
   --font-mono:      'DM Mono', monospace;
 
-  /* Espacements */
-  --radius-sm:      6px;
-  --radius-md:      10px;
-  --radius-lg:      16px;
+  /* Échelle typographique (base 15px) */
+  --text-xs:        0.72rem;   /* badges, en-têtes de tableau */
+  --text-sm:        0.82rem;   /* secondaire, cellules, labels */
+  --text-base:      0.92rem;   /* corps, champs, boutons */
+  --text-md:        1rem;      /* titres de carte */
+  --text-lg:        1.15rem;   /* titres de modale */
+  --text-xl:        1.6rem;    /* titres de page */
+
+  /* Rayons (échelle figée — 3 valeurs + pilule) */
+  --radius-sm:      8px;
+  --radius-md:      12px;
+  --radius-lg:      18px;
+  --radius-pill:    999px;
 
   /* Ombres */
   --shadow-sm:      0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
@@ -75,6 +84,29 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Accessibilité — anneau de focus clavier (sans gêner le clic souris) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* Les champs ont déjà leur propre halo de focus → on évite le doublon */
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+}
+
+/* Skeleton de chargement (effet shimmer) */
+.skeleton {
+  background: linear-gradient(90deg, #eef2f6 25%, #e2e8f0 37%, #eef2f6 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
 }
 
 /* Scrollbar fine et discrète */

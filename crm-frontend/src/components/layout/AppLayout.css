@@ -69,7 +69,7 @@
 
   background:
     radial-gradient(
-      rgba(99,102,241,0.16),
+      rgba(82,183,136,0.16),
       transparent 70%
     );
 
@@ -114,7 +114,7 @@
   padding: 5px;
 
   box-shadow:
-    0 10px 22px rgba(99,102,241,.18);
+    0 10px 22px rgba(82,183,136,.18);
 
   flex-shrink: 0;
 }
@@ -223,14 +223,14 @@
   background:
     linear-gradient(
       135deg,
-      rgba(99,102,241,.22),
+      rgba(82,183,136,.22),
       rgba(79,70,229,.18)
     );
 
   color: white !important;
 
   box-shadow:
-    0 8px 20px rgba(99,102,241,.18);
+    0 8px 20px rgba(82,183,136,.18);
 }
 
 /* active glow */
@@ -252,7 +252,7 @@
   border-radius: 30px;
 
   background:
-    #818CF8;
+    #52B788;
 }
 
 .nav-icon {
@@ -322,8 +322,8 @@
   background:
     linear-gradient(
       135deg,
-      #6366F1,
-      #8B5CF6
+      #2D6A4F,
+      #1B4332
     );
 
   color: white;
@@ -339,7 +339,7 @@
   font-weight: 700;
 
   box-shadow:
-    0 8px 18px rgba(99,102,241,.28);
+    0 8px 18px rgba(82,183,136,.28);
 
   flex-shrink: 0;
 }
