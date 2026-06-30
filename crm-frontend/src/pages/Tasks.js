@@ -10,6 +10,7 @@ import { exportTasksPDF, exportTasksExcel } from '../utils/exportService';
 import { format, isToday, isPast, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import toast from 'react-hot-toast';
+import Swal from "sweetalert2";
 import './Tasks.css';
 import '../components/ui/ExportButton.css';
 
@@ -90,11 +91,43 @@ export default function Tasks() {
   };
 
   const handleDelete = async (id, e) => {
-    e.stopPropagation();
-    if (!window.confirm('Supprimer cette tâche ?')) return;
-    try { await tasksAPI.remove(id); toast.success('Supprimée'); refetch(); } catch {}
-  };
+  e.stopPropagation();
 
+  const result = await Swal.fire({
+    title: "Supprimer cette tâche ?",
+    text: "Cette action est irréversible.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Oui, supprimer",
+    cancelButtonText: "Annuler",
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#6c757d",
+    reverseButtons: true
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    await tasksAPI.remove(id);
+
+    await Swal.fire({
+      icon: "success",
+      title: "Tâche supprimée",
+      text: "La tâche a été supprimée avec succès.",
+      timer: 1500,
+      showConfirmButton: false
+    });
+
+    refetch();
+
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "Erreur",
+      text: err.response?.data?.message || "Impossible de supprimer cette tâche."
+    });
+  }
+};
   const getDueDateStyle = (due) => {
     const d = parseISO(due);
     if (isPast(d) && !isToday(d)) return { color:'var(--danger)', fontWeight:500 };

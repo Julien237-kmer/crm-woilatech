@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import toast from 'react-hot-toast';
 import './ClientDetail.css';
+import Swal from "sweetalert2";
 
 const TYPE_ICON = { APPEL:'', EMAIL:'', REUNION:'', NOTE:'', AUTRE:'' };
 
@@ -38,13 +39,39 @@ function AttachmentsCard({ clientId }) {
       toast.error(err.response?.data?.message || "Échec de l'upload");
     } finally { setUploading(false); }
   };
+const onDelete = async (id) => {
+  const result = await Swal.fire({
+    title: "Supprimer cette pièce jointe ?",
+    text: "Cette action est irréversible.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Oui, supprimer",
+    cancelButtonText: "Annuler",
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#6c757d"
+  });
 
-  const onDelete = async (id) => {
-    if (!window.confirm('Supprimer cette pièce jointe ?')) return;
-    try { await attachmentsAPI.remove(id); toast.success('Pièce jointe supprimée'); refetch(); }
-    catch { toast.error('Échec de la suppression'); }
-  };
+  if (!result.isConfirmed) return;
 
+  try {
+    await attachmentsAPI.remove(id);
+
+    await Swal.fire({
+      icon: "success",
+      title: "Pièce jointe supprimée",
+      timer: 1500,
+      showConfirmButton: false
+    });
+
+    refetch();
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "Erreur",
+      text: err.response?.data?.message || "Impossible de supprimer la pièce jointe."
+    });
+  }
+};
   return (
     <Card
       title={`Documents${files?.length ? ` (${files.length})` : ''}`}

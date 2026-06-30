@@ -19,9 +19,7 @@ export function useFetch(fetchFn, deps = []) {
     } finally {
       setLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-
+    }, deps);
   useEffect(() => { execute(); }, [execute]);
 
   return { data, loading, error, refetch: execute };
@@ -48,8 +46,7 @@ export function usePaginatedFetch(fetchFn, params) {
     } catch (err) {
       setState(s => ({ ...s, loading: false, error: err }));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paramsKey]);
+    }, [fetchFn, paramsKey]);
 
   useEffect(() => { execute(); }, [execute]);
 
