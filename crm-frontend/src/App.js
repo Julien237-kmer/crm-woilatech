@@ -17,6 +17,7 @@ const Kanban       = lazy(() => import('./pages/Kanban'));
 const Tasks        = lazy(() => import('./pages/Tasks'));
 const Reporting    = lazy(() => import('./pages/Reporting'));
 const Users        = lazy(() => import('./pages/Users'));
+const PipelineConfig = lazy(() => import('./pages/PipelineConfig'));
 const NotFound     = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -78,6 +79,12 @@ export default function App() {
               <Route path="/users" element={
                 <PrivateRoute roles={['ADMIN']}>
                   <Users />
+                </PrivateRoute>
+              } />
+
+              <Route path="/admin/pipeline" element={
+                <PrivateRoute roles={['ADMIN']}>
+                  <PipelineConfig />
                 </PrivateRoute>
               } />
 

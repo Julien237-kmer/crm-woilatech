@@ -11,6 +11,10 @@ import {
 import { useFetch } from '../hooks/useFetch';
 import { reportingAPI } from '../api';
 import { Card, PageLoader, Spinner } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import MyDay from '../components/MyDay';
+import TeamPilot from '../components/TeamPilot';
+import ManagerDashboard from '../components/ManagerDashboard';
 import './Dashboard.css';
 
 // ── Helpers ───────────────────────────────────────────────────
@@ -63,6 +67,11 @@ export default function Dashboard() {
   const byState = useFetch(() => reportingAPI.getByState());
   const trend   = useFetch(() => reportingAPI.getWeeklyTrend());
   const sources = useFetch(() => reportingAPI.getSources());
+  const { user, isManager } = useAuth();
+  const isCommercial = user?.role === 'COMMERCIAL';
+
+  // Le manager a son propre dashboard (style Sequence) — admin/commercial inchangés
+  if (user?.role === 'MANAGER') return <ManagerDashboard />;
 
   if (kpis.loading) return <PageLoader />;
 
@@ -118,6 +127,10 @@ export default function Dashboard() {
           />
         </div>
 
+        {isManager && <TeamPilot />}
+
+        {isCommercial ? <MyDay /> : (
+        <>
         {/* GRAPHE HÉRO — évolution */}
         <Card title="Évolution — prospects & clients (12 semaines)" className="hero-card">
           <div className="hero-legend">
@@ -200,6 +213,8 @@ export default function Dashboard() {
             )}
           </Card>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

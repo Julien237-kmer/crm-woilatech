@@ -7,6 +7,8 @@ import { usePaginatedFetch } from '../hooks/useFetch';
 import { Button, Badge, EmptyState, Modal, Field, Select, TableSkeleton } from '../components/ui';
 import { ExportGroup } from '../components/ui/ExportButton';
 import { exportClientsPDF, exportClientsExcel } from '../utils/exportService';
+import { useAuth } from '../context/AuthContext';
+import ManagerClients from '../components/ManagerClients';
 import toast from 'react-hot-toast';
 import Swal from "sweetalert2";
 import './Clients.css';
@@ -66,7 +68,7 @@ function FormSection({ num, title, badge, children }) {
 }
 
 // ── Formulaire avec hiérarchie ────────────────────────────────
-function ClientForm({ initial = {}, onSubmit, onClose, loading }) {
+export function ClientForm({ initial = {}, onSubmit, onClose, loading }) {
   const [contactType, setContactType] = useState(initial.company ? 'ENTREPRISE' : 'PARTICULIER');
   const [selectedServices, setSelectedServices] = useState(
     initial.services ? initial.services.map(s => s.id) : []
@@ -260,6 +262,7 @@ function ClientForm({ initial = {}, onSubmit, onClose, loading }) {
 
 // ── Page principale ───────────────────────────────────────────
 export default function Clients() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [filters, setFilters] = useState({ page:1, limit:20, search:'', type:'' });
   const [showModal, setShowModal] = useState(false);
@@ -327,6 +330,9 @@ export default function Clients() {
   };
 
   const totalPages = Math.ceil(total / filters.limit);
+
+  // Le manager a sa propre interface (style Sequence) — admin/commercial inchangés
+  if (user?.role === 'MANAGER') return <ManagerClients />;
 
   return (
     <div className="animate-fade">

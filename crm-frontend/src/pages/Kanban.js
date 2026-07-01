@@ -13,6 +13,8 @@ import { differenceInDays, parseISO } from 'date-fns';
 import { useFetch } from '../hooks/useFetch';
 import { clientsAPI, reportingAPI } from '../api';
 import { Spinner, Badge, EmptyState } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import ManagerKanban from '../components/ManagerKanban';
 import toast from 'react-hot-toast';
 import './Kanban.css';
 
@@ -97,6 +99,7 @@ function KanbanColumn({ state, clients }) {
 
 // ── Page principale Kanban ────────────────────────────────────
 export default function Kanban() {
+  const { user } = useAuth();
   const states  = useFetch(() => reportingAPI.getByState());
   const clients = useFetch(() => clientsAPI.getAll({ limit: 200 }));
 
@@ -162,6 +165,9 @@ export default function Kanban() {
       toast.error('Erreur lors du déplacement');
     }
   };
+
+  // Le manager a son propre pipeline (style Sequence) — admin/commercial inchangés
+  if (user?.role === 'MANAGER') return <ManagerKanban />;
 
   if (states.loading || clients.loading) {
     return (

@@ -1,0 +1,85 @@
+/* src/components/TeamPilot.css — « Pilotage d'équipe » (manager) */
+
+.tp-loading { display: flex; align-items: center; justify-content: center; height: 30vh; }
+
+.tp-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 4px 0 14px;
+}
+
+.tp-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 1000px) { .tp-grid { grid-template-columns: 1fr; } }
+
+.tp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 18px;
+}
+
+.tp-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.tp-ico {
+  width: 34px; height: 34px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.tp-head-title { font-size: var(--text-base); font-weight: 700; color: var(--text-primary); flex: 1; }
+.tp-count {
+  min-width: 24px; height: 22px; padding: 0 7px; border-radius: var(--radius-pill);
+  background: rgba(240,68,56,.12); color: var(--trend-down);
+  font-size: var(--text-xs); font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.tp-empty { padding: 24px 4px; color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+
+/* Classement */
+.tp-board { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.tp-row { display: flex; align-items: center; gap: 11px; }
+.tp-rank {
+  width: 22px; height: 22px; border-radius: 50%;
+  color: #fff; font-size: .72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.tp-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, #2D6A4F, #1B4332);
+  color: #fff; font-size: .74rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.tp-row-main { flex: 1; min-width: 0; }
+.tp-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.tp-name { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+.tp-revenue { font-size: var(--text-sm); font-weight: 700; color: var(--viz-green); font-family: var(--font-mono); }
+.tp-bar { height: 7px; background: var(--bg); border-radius: var(--radius-pill); overflow: hidden; }
+.tp-bar-fill { height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, #52B788, #2D6A4F); transition: width .4s ease; }
+.tp-row-sub { display: flex; gap: 6px; margin-top: 5px; font-size: var(--text-xs); color: var(--text-muted); }
+
+/* Deals à risque */
+.tp-risk { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.tp-risk-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 6px; border-radius: var(--radius-md); transition: background .15s ease;
+}
+.tp-risk-row:hover { background: var(--bg); }
+.tp-risk-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.tp-risk-name {
+  font-size: var(--text-sm); font-weight: 600; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tp-risk-sub {
+  font-size: var(--text-xs); color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tp-risk-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.tp-risk-value { font-size: var(--text-sm); font-weight: 700; color: var(--text-primary); font-family: var(--font-mono); }
+.tp-risk-days {
+  font-size: var(--text-xs); font-weight: 700; color: var(--trend-down);
+  background: rgba(240,68,56,.1); padding: 2px 7px; border-radius: var(--radius-pill);
+}

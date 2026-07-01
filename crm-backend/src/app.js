@@ -23,8 +23,14 @@ const userRoutes        = require('./routes/users');
 const serviceRoutes = require('./routes/services');
 const notificationRoutes = require('./routes/notifications');
 const attachmentRoutes = require('./routes/attachments');
+const stateRoutes = require('./routes/states');
 
 const app = express();
+
+// ── Site vitrine (marketing) ────────────────────────────────
+// Servi AVANT helmet pour ne pas casser les scripts Next.js (CSP stricte).
+// Accessible à la racine : http://localhost:5000/  →  vitrine/index.html
+app.use(express.static(path.join(__dirname, '../../vitrine')));
 
 app.use('/api/services', serviceRoutes);
 
@@ -90,6 +96,7 @@ app.use('/api/interactions', interactionRoutes);
 app.use('/api/users',        userRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/attachments',  attachmentRoutes);
+app.use('/api/states',       stateRoutes);
 
 // ── Healthcheck ─────────────────────────────────────────────
 app.get('/health', (req, res) => {

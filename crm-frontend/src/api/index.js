@@ -10,7 +10,7 @@ const api = axios.create({
 
 // ── Intercepteur requête : injecte le token JWT ───────────────
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('crm_token');
+  const token = sessionStorage.getItem('crm_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -23,8 +23,8 @@ api.interceptors.response.use(
     const message = err.response?.data?.message || 'Erreur réseau';
 
     if (status === 401) {
-      localStorage.removeItem('crm_token');
-      localStorage.removeItem('crm_user');
+      sessionStorage.removeItem('crm_token');
+      sessionStorage.removeItem('crm_user');
       window.location.href = '/login';
       return Promise.reject(err);
     }
@@ -115,6 +115,15 @@ export const attachmentsAPI = {
     a.remove();
     window.URL.revokeObjectURL(url);
   },
+};
+
+// ── Étapes du pipeline (config admin) ─────────────────────────
+export const statesAPI = {
+  getAll:  ()          => api.get('/states'),
+  create:  (data)      => api.post('/states', data),
+  update:  (id, data)  => api.put(`/states/${id}`, data),
+  reorder: (order)     => api.patch('/states/reorder', { order }),
+  remove:  (id)        => api.delete(`/states/${id}`),
 };
 
 // ── Notifications ─────────────────────────────────────────────

@@ -1,0 +1,86 @@
+/* src/components/ManagerTasks.css — Tâches manager (style Sequence) */
+
+.mt-head-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mt-add {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 40px; padding: 0 16px; border-radius: var(--radius-md);
+  background: #16C784; color: #06231C; font-size: var(--text-sm); font-weight: 700;
+  transition: background .15s ease, transform .15s ease;
+}
+.mt-add:hover { background: #13B879; transform: translateY(-1px); }
+
+.mt-view-toggle { display: flex; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 3px; box-shadow: var(--shadow-sm); }
+.mt-view-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  font-size: var(--text-sm); font-weight: 600; color: var(--text-secondary);
+}
+.mt-view-btn.active { background: #103D36; color: #fff; }
+
+.mt-filters { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.mt-chips { display: flex; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 4px; box-shadow: var(--shadow-sm); }
+.mt-chip {
+  padding: 7px 13px; border-radius: var(--radius-sm);
+  font-size: var(--text-sm); font-weight: 600; color: var(--text-secondary);
+  transition: background .15s ease, color .15s ease;
+}
+.mt-chip:hover { color: var(--text-primary); }
+.mt-chip.active { background: #103D36; color: #fff; }
+.mt-chip-prio { display: inline-flex; align-items: center; gap: 6px; }
+.mt-prio-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.mt-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden;
+}
+.mt-list { display: flex; flex-direction: column; }
+
+.mt-task {
+  display: flex; align-items: flex-start; gap: 13px;
+  padding: 15px 18px; border-bottom: 1px solid var(--border);
+  transition: background .15s ease;
+}
+.mt-task:hover { background: rgba(16,61,54,.03); }
+.mt-task:last-child { border-bottom: none; }
+.mt-task.done { opacity: .62; }
+
+.mt-check {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+  border: 2px solid var(--border-strong); background: var(--bg-card);
+  display: flex; align-items: center; justify-content: center; color: #fff;
+  transition: background .15s ease, border-color .15s ease;
+}
+.mt-check:hover { border-color: #16C784; }
+.mt-check.checked { background: #16C784; border-color: #16C784; }
+
+.mt-task-body { flex: 1; min-width: 0; }
+.mt-task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.mt-task-title { font-size: var(--text-base); font-weight: 600; color: var(--text-primary); }
+.mt-task-title.done { text-decoration: line-through; color: var(--text-muted); }
+.mt-task-badges { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mt-task-prio { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-xs); font-weight: 700; color: var(--text-secondary); }
+.mt-task-status {
+  font-size: var(--text-xs); font-weight: 700; color: #103D36;
+  background: rgba(16,61,54,.08); padding: 3px 9px; border-radius: var(--radius-pill);
+}
+.mt-task-desc { font-size: var(--text-sm); color: var(--text-secondary); margin: 5px 0; }
+.mt-task-meta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 7px; font-size: var(--text-xs); color: var(--text-muted); }
+.mt-task-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+.mt-task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.mt-icon {
+  width: 30px; height: 30px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); transition: background .15s ease, color .15s ease;
+}
+.mt-icon:hover { background: rgba(16,61,54,.08); color: #103D36; }
+.mt-icon.danger:hover { background: rgba(240,68,56,.1); color: var(--danger); }
+
+.mt-pagination { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px; font-size: var(--text-sm); color: var(--text-secondary); }
+.mt-pagination button {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center; transition: background .15s ease;
+}
+.mt-pagination button:hover:not(:disabled) { background: var(--bg); }
+.mt-pagination button:disabled { opacity: .4; cursor: not-allowed; }

@@ -14,9 +14,16 @@ async function verifyToken(req, res, next) {
     const token = header.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Vérifie que l'utilisateur existe encore et est actif
+    // Vérifie que l'utilisateur existe encore et est actif.
+    // On récupère AUSSI le nom du rôle (r.name) : sans lui, req.user.role serait
+    // undefined et tout le filtrage par rôle (ex. « un commercial ne voit que ses
+    // clients ») ne s'appliquerait jamais → fuite de données entre commerciaux.
     const [rows] = await pool.query(
-      'SELECT id, role_id, first_name, last_name, email, is_active FROM users WHERE id = ?',
+      `SELECT u.id, u.role_id, r.name AS role,
+              u.first_name, u.last_name, u.email, u.is_active
+       FROM users u
+       JOIN roles r ON r.id = u.role_id
+       WHERE u.id = ?`,
       [decoded.id]
     );
 
@@ -24,7 +31,7 @@ async function verifyToken(req, res, next) {
       return res.status(401).json({ message: 'Compte introuvable ou désactivé' });
     }
 
-    req.user = rows[0]; // on attache l'utilisateur à la requête
+    req.user = rows[0]; // on attache l'utilisateur (avec son rôle) à la requête
     next();
   } catch (err) {
     if (err.name === 'TokenExpiredError') {

@@ -7,6 +7,8 @@ import {
 import { useFetch } from '../hooks/useFetch';
 import { reportingAPI } from '../api';
 import { Card, PageLoader, Spinner } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import ManagerReporting from '../components/ManagerReporting';
 import { ExportGroup } from '../components/ui/ExportButton';
 import {
   exportReportingPDF,
@@ -22,11 +24,15 @@ function SectionTitle({ children }) {
 }
 
 export default function Reporting() {
+  const { user } = useAuth();
   const trend    = useFetch(() => reportingAPI.getWeeklyTrend());
   const byState  = useFetch(() => reportingAPI.getByState());
   const byComm   = useFetch(() => reportingAPI.getByCommercial());
   const sources  = useFetch(() => reportingAPI.getSources());
   const kpis     = useFetch(() => reportingAPI.getDashboard());
+
+  // Le manager a son propre reporting (style Sequence) — admin inchangé
+  if (user?.role === 'MANAGER') return <ManagerReporting />;
 
   if (kpis.loading) return <PageLoader />;
   const k = kpis.data || {};

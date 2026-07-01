@@ -1,0 +1,176 @@
+/* src/components/MyDay.css — « Ma journée » (commercial) */
+
+.myday-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40vh;
+}
+
+.myday-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 4px 0 14px;
+}
+
+.myday-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1000px) { .myday-grid { grid-template-columns: 1fr; } }
+
+.myday-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.myday-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.myday-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.myday-head-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--text-primary);
+  flex: 1;
+}
+.myday-count {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.myday-count-danger { background: rgba(240,68,56,.12); color: var(--trend-down); }
+
+.myday-empty {
+  padding: 20px 4px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.myday-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+/* Tâches */
+.myday-task {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+}
+.myday-task:hover { background: var(--bg); }
+.prio-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.myday-task-title {
+  flex: 1;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.myday-task-status {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Prospects (chauds + relances) */
+.myday-prospect {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-radius: var(--radius-md);
+  transition: background .15s ease;
+}
+.myday-prospect:hover { background: var(--bg); }
+.myday-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2D6A4F, #1B4332);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.myday-avatar-warn { background: linear-gradient(135deg, #F97316, #EF4444); }
+.myday-prospect-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.myday-prospect-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.myday-prospect-sub {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.myday-score {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--viz-green);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.myday-days {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--trend-down);
+  background: rgba(240,68,56,.1);
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.myday-link {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--primary-light);
+}
+.myday-link:hover { color: var(--primary); }

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users as UsersIcon, KanbanSquare, CheckSquare,
-  MessagesSquare, BarChart3, UserCog, ScrollText,
+  MessagesSquare, BarChart3, UserCog, ScrollText, GitBranch,
   ChevronLeft, ChevronRight, LogOut,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -17,25 +17,28 @@ const NAV = [
   { to: '/kanban',       icon: KanbanSquare,    label: 'Pipeline Kanban' },
   { to: '/tasks',        icon: CheckSquare,     label: 'Tâches'          },
   { to: '/interactions', icon: MessagesSquare,  label: 'Interactions'    },
-  { to: '/reporting',    icon: BarChart3,       label: 'Reporting'       },
+  { to: '/reporting',    icon: BarChart3,       label: 'Reporting', managerOnly: true },
 ];
 
 const ADMIN_NAV = [
-  { to: '/users',        icon: UserCog,         label: 'Utilisateurs'    },
-  { to: '/logs',         icon: ScrollText,      label: 'Journal'         },
+  { to: '/users',          icon: UserCog,     label: 'Utilisateurs' },
+  { to: '/admin/pipeline', icon: GitBranch,   label: 'Pipeline'     },
+  { to: '/logs',           icon: ScrollText,  label: 'Journal'      },
 ];
 
 export default function AppLayout() {
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, isManager } = useAuth();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
 
   const handleLogout = () => { logout(); navigate('/login'); };
 
+  const roleClass = user?.role === 'MANAGER' ? 'sidebar--mgr' : '';
+
   return (
-    <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
+    <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''} ${roleClass}`}>
       {/* ── Sidebar ── */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${roleClass}`}>
         <div className="sidebar-logo">
           <img src={logo} alt="WoilaTech Logo" className="logo-img" />
           {!collapsed && <span className="logo-text">WoilaTech</span>}
@@ -44,7 +47,7 @@ export default function AppLayout() {
 
         <nav className="sidebar-nav">
           <div className="nav-section-label">{!collapsed && 'NAVIGATION'}</div>
-          {NAV.map(({ to, icon: Icon, label }) => (
+          {NAV.filter(item => !item.managerOnly || isManager).map(({ to, icon: Icon, label }) => (
             <NavLink key={to} to={to} className={({ isActive }) =>
               `nav-item ${isActive ? 'nav-item-active' : ''}`
             }>

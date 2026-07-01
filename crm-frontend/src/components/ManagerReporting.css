@@ -1,0 +1,68 @@
+/* src/components/ManagerReporting.css — Reporting manager (style Sequence) */
+
+.mrep-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+@media (max-width: 1100px) { .mrep-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px)  { .mrep-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+.mrep-kpi {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+  padding: 16px; display: flex; flex-direction: column;
+}
+.mrep-kpi-ico { width: 34px; height: 34px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.mrep-kpi-value { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); line-height: 1.1; letter-spacing: -.02em; }
+.mrep-kpi-label { font-size: var(--text-xs); color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+
+.mrep-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+  padding: 20px; margin-bottom: 16px;
+}
+.mrep-card-title { font-size: var(--text-md); font-weight: 700; color: var(--text-primary); margin-bottom: 16px; }
+.mrep-ph { height: 200px; display: flex; align-items: center; justify-content: center; }
+.mrep-empty { color: var(--text-muted); font-size: var(--text-sm); }
+
+.mrep-2cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .mrep-2cols { grid-template-columns: 1fr; } }
+
+.mrep-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+/* Liste par état */
+.mrep-statelist { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+.mrep-state-row { display: flex; align-items: center; gap: 9px; font-size: var(--text-sm); }
+.mrep-state-name { flex: 1; color: var(--text-secondary); }
+.mrep-state-value { font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); }
+
+/* Sources */
+.mrep-sources { display: flex; align-items: center; gap: 16px; }
+@media (max-width: 480px) { .mrep-sources { flex-direction: column; } }
+.mrep-src-list { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.mrep-src-row { display: flex; align-items: center; gap: 9px; font-size: var(--text-sm); }
+.mrep-src-name { flex: 1; color: var(--text-secondary); }
+.mrep-src-pct { font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); }
+
+/* Table performance */
+.mrep-table { width: 100%; border-collapse: collapse; }
+.mrep-table th {
+  text-align: left; padding: 10px 14px;
+  font-size: var(--text-xs); font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.mrep-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.mrep-table tbody tr:last-child td { border-bottom: none; }
+.mrep-mono { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
+.mrep-comm { display: flex; align-items: center; gap: 9px; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+.mrep-comm-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, #16C784, #0C2F2A);
+  color: #fff; font-size: .72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.mrep-badge { padding: 4px 10px; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; }
+.mrep-badge.green { background: #DCFCE7; color: #166534; }
+.mrep-badge.amber { background: #FEF3C7; color: #92400E; }
+.mrep-badge.red   { background: #FEE2E2; color: #991B1B; }
+.mrep-ca { display: flex; flex-direction: column; gap: 5px; min-width: 130px; }
+.mrep-ca-bar { height: 6px; background: var(--bg); border-radius: var(--radius-pill); overflow: hidden; }
+.mrep-ca-fill { height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, #16C784, #103D36); }

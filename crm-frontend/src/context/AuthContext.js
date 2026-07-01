@@ -6,21 +6,25 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('crm_user')); } catch { return null; }
+    // Migration sécurité : purge d'un ancien token qui aurait persisté en localStorage.
+    // Le token vit désormais uniquement en sessionStorage (effacé à la fermeture de l'onglet).
+    localStorage.removeItem('crm_token');
+    localStorage.removeItem('crm_user');
+    try { return JSON.parse(sessionStorage.getItem('crm_user')); } catch { return null; }
   });
 
   const login = useCallback(async (email, password) => {
     const { data } = await authAPI.login({ email, password });
     const { token, user: userData } = data.data;
-    localStorage.setItem('crm_token', token);
-    localStorage.setItem('crm_user', JSON.stringify(userData));
+    sessionStorage.setItem('crm_token', token);
+    sessionStorage.setItem('crm_user', JSON.stringify(userData));
     setUser(userData);
     return userData;
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('crm_token');
-    localStorage.removeItem('crm_user');
+    sessionStorage.removeItem('crm_token');
+    sessionStorage.removeItem('crm_user');
     setUser(null);
   }, []);
 

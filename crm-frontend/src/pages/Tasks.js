@@ -9,6 +9,8 @@ import { ExportGroup } from '../components/ui/ExportButton';
 import { exportTasksPDF, exportTasksExcel } from '../utils/exportService';
 import { format, isToday, isPast, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useAuth } from '../context/AuthContext';
+import ManagerTasks from '../components/ManagerTasks';
 import toast from 'react-hot-toast';
 import Swal from "sweetalert2";
 import './Tasks.css';
@@ -20,7 +22,7 @@ const PriorityDot = ({ level }) => (
 );
 const STATUS_LABEL  = { EN_ATTENTE:'En attente', EN_COURS:'En cours', TERMINEE:'Terminée', ANNULEE:'Annulée' };
 
-function TaskForm({ initial={}, onSubmit, onClose, loading }) {
+export function TaskForm({ initial={}, onSubmit, onClose, loading }) {
   const [form, setForm] = useState({
     title:       initial.title       || '',
     description: initial.description || '',
@@ -62,6 +64,7 @@ function TaskForm({ initial={}, onSubmit, onClose, loading }) {
 }
 
 export default function Tasks() {
+  const { user } = useAuth();
   const [filters, setFilters] = useState({ page:1, limit:25, status:'', priority:'', today:'' });
   const [view, setView] = useState('list');
   const [showModal, setShowModal] = useState(false);
@@ -143,6 +146,9 @@ export default function Tasks() {
 
   const totalPages = Math.ceil(total / filters.limit);
   const todayCount = data.filter(t => isToday(parseISO(t.due_date)) && t.status !== 'TERMINEE').length;
+
+  // Le manager a sa propre interface Tâches (style Sequence) — admin/commercial inchangés
+  if (user?.role === 'MANAGER') return <ManagerTasks />;
 
   return (
     <div className="animate-fade">
