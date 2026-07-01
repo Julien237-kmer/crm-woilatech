@@ -8,13 +8,13 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius-md);
-  background: rgba(255,255,255,.06);
-  color: #e2e8f0;
+  background: var(--bg);
+  color: var(--text-secondary);
   transition: background .15s ease, color .15s ease;
 }
 .notif-bell:hover {
-  background: rgba(82,183,136,.18);
-  color: #fff;
+  background: var(--primary-soft);
+  color: var(--primary-light);
 }
 
 .notif-dot {

@@ -77,8 +77,9 @@ app.use(morgan('combined', {
   stream: { write: (msg) => logger.info(msg.trim()) },
 }));
 
-// ── Fichiers statiques ──────────────────────────────────────
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+// ── Fichiers ────────────────────────────────────────────────
+// Les pièces jointes ne sont PAS servies en statique public.
+// Elles passent par la route authentifiée GET /api/attachments/:id/download
 
 // ── Routes API ──────────────────────────────────────────────
 app.use('/api/auth',         authRoutes);

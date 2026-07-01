@@ -71,14 +71,14 @@ function AttachmentsCard({ clientId }) {
             <li key={f.id} className="att-item">
               <FileText size={18} className="att-icon" />
               <div className="att-info">
-                <a className="att-name" href={attachmentsAPI.fileUrl(f.file_name)} target="_blank" rel="noreferrer">
+                <button className="att-name" onClick={() => attachmentsAPI.download(f.id, f.original_name)}>
                   {f.original_name}
-                </a>
+                </button>
                 <span className="att-meta">{humanSize(f.size_bytes)}{f.uploaded_by_name ? ` · ${f.uploaded_by_name}` : ''}</span>
               </div>
-              <a className="btn btn-ghost btn-sm" href={attachmentsAPI.fileUrl(f.file_name)} target="_blank" rel="noreferrer" title="Télécharger">
+              <button className="btn btn-ghost btn-sm" title="Télécharger" onClick={() => attachmentsAPI.download(f.id, f.original_name)}>
                 <Download size={15} />
-              </a>
+              </button>
               <button className="btn btn-ghost btn-sm" style={{ color:'var(--danger)' }} title="Supprimer" onClick={() => onDelete(f.id)}>
                 <Trash2 size={15} />
               </button>

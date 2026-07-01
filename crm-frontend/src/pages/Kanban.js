@@ -8,14 +8,19 @@ import {
   SortableContext, useSortable, verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { AlertCircle } from 'lucide-react';
+import { differenceInDays, parseISO } from 'date-fns';
 import { useFetch } from '../hooks/useFetch';
 import { clientsAPI, reportingAPI } from '../api';
 import { Spinner, Badge, EmptyState } from '../components/ui';
 import toast from 'react-hot-toast';
 import './Kanban.css';
 
+const STALE_DAYS = 7;
+const compact = (n) => new Intl.NumberFormat('fr-FR', { notation:'compact' }).format(n || 0);
+
 // ── Carte prospect (draggable) ────────────────────────────────
-function ProspectCard({ client, isDragging }) {
+function ProspectCard({ client, isDragging, showStale }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
     id: String(client.id),
   });
@@ -28,17 +33,25 @@ function ProspectCard({ client, isDragging }) {
 
   const initials = `${client.first_name?.[0] || ''}${client.last_name?.[0] || ''}`;
   const value = client.estimated_value
-    ? new Intl.NumberFormat('fr-FR', { notation:'compact' }).format(client.estimated_value) + ' XAF'
+    ? compact(client.estimated_value) + ' XAF'
     : null;
 
+  const days  = client.updated_at ? differenceInDays(new Date(), parseISO(client.updated_at)) : 0;
+  const stale = showStale && days >= STALE_DAYS;
+
   return (
-    <div ref={setNodeRef} style={style} className="kanban-card" {...attributes} {...listeners}>
+    <div ref={setNodeRef} style={style} className={`kanban-card ${stale ? 'kcard-stale-border' : ''}`} {...attributes} {...listeners}>
       <div className="kcard-header">
         <div className="kcard-avatar">{initials}</div>
         <div className="kcard-info">
           <span className="kcard-name">{client.first_name} {client.last_name}</span>
           {client.company && <span className="kcard-company">{client.company}</span>}
         </div>
+        {stale && (
+          <span className="kcard-stale" title={`Sans activité depuis ${days} jours`}>
+            <AlertCircle size={12} /> {days} j
+          </span>
+        )}
       </div>
       <div className="kcard-footer">
         {value && <span className="kcard-value">{value}</span>}
@@ -59,6 +72,8 @@ function ProspectCard({ client, isDragging }) {
 // ── Colonne Kanban ────────────────────────────────────────────
 function KanbanColumn({ state, clients }) {
   const ids = clients.map(c => String(c.id));
+  const total = clients.reduce((s, c) => s + Number(c.estimated_value || 0), 0);
+  const showStale = !state.is_terminal; // pas d'alerte sur Gagné / Perdu
 
   return (
     <div className="kanban-column">
@@ -67,11 +82,12 @@ function KanbanColumn({ state, clients }) {
         <span className="kcolumn-title">{state.state || state.name}</span>
         <span className="kcolumn-count">{clients.length}</span>
       </div>
+      <div className="kcolumn-total">{total > 0 ? `${compact(total)} XAF` : '—'}</div>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         <div className="kcolumn-body">
           {clients.length === 0
             ? <div className="kcolumn-empty">Aucun prospect</div>
-            : clients.map(c => <ProspectCard key={c.id} client={c} />)
+            : clients.map(c => <ProspectCard key={c.id} client={c} showStale={showStale} />)
           }
         </div>
       </SortableContext>

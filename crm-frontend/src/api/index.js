@@ -95,7 +95,6 @@ export const usersAPI = {
 };
 
 // ── Pièces jointes ────────────────────────────────────────────
-const ORIGIN = (process.env.REACT_APP_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
 export const attachmentsAPI = {
   getByClient: (clientId)        => api.get(`/attachments/client/${clientId}`),
   upload:      (clientId, file)  => {
@@ -104,7 +103,18 @@ export const attachmentsAPI = {
     return api.post(`/attachments/client/${clientId}`, fd);
   },
   remove:      (id)              => api.delete(`/attachments/${id}`),
-  fileUrl:     (fileName)        => `${ORIGIN}/uploads/${fileName}`,
+  // Téléchargement authentifié : récupère le blob (avec le JWT) puis déclenche l'enregistrement
+  download:    async (id, name)  => {
+    const res = await api.get(`/attachments/${id}/download`, { responseType: 'blob' });
+    const url = window.URL.createObjectURL(res.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name || 'document';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
 };
 
 // ── Notifications ─────────────────────────────────────────────

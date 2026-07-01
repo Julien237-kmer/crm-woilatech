@@ -176,30 +176,46 @@
 
 .card {
 
-  background: white;
+  background: var(--bg-card);
 
   border-radius: var(--radius-lg);
 
   border:
-    1px solid rgba(226,232,240,.9);
+    1px solid var(--border);
 
   padding: 22px;
 
-  box-shadow:
-    0 4px 18px rgba(15,23,42,.05);
+  box-shadow: var(--shadow-card);
 
-  transition:
-    all .22s ease;
+  transition: box-shadow .22s ease;
 }
 
 .card:hover {
 
-  transform:
-    translateY(-2px);
-
-  box-shadow:
-    0 10px 26px rgba(15,23,42,.08);
+  box-shadow: var(--shadow-md);
 }
+
+/* ===== CHIP (légendes, tags style Flup) ===== */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.chip strong { color: var(--text-primary); font-weight: 700; }
 
 .card-header {
 
@@ -214,7 +230,7 @@
   padding-bottom: 14px;
 
   border-bottom:
-    1px solid rgba(226,232,240,.8);
+    1px solid var(--border);
 }
 
 .card-title {
@@ -223,7 +239,7 @@
 
   font-weight: 700;
 
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 /* ===== SPINNER ===== */
