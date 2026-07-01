@@ -18,6 +18,8 @@ const Tasks        = lazy(() => import('./pages/Tasks'));
 const Reporting    = lazy(() => import('./pages/Reporting'));
 const Users        = lazy(() => import('./pages/Users'));
 const PipelineConfig = lazy(() => import('./pages/PipelineConfig'));
+const Interactions = lazy(() => import('./pages/Interactions'));
+const ActionLog    = lazy(() => import('./pages/ActionLog'));
 const NotFound     = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -66,14 +68,7 @@ export default function App() {
                 </PrivateRoute>
               } />
 
-              <Route path="/interactions" element={
-                <div className="page-body">
-                  <h1 className="page-title">Interactions</h1>
-                  <p style={{ color:'var(--text-secondary)', marginTop:8 }}>
-                    Les interactions sont accessibles depuis chaque fiche client.
-                  </p>
-                </div>
-              } />
+              <Route path="/interactions" element={<Interactions />} />
 
               {/* Module 6 — Admin uniquement */}
               <Route path="/users" element={
@@ -90,12 +85,7 @@ export default function App() {
 
               <Route path="/logs" element={
                 <PrivateRoute roles={['ADMIN']}>
-                  <div className="page-body">
-                    <h1 className="page-title">Journal des actions</h1>
-                    <p style={{ color:'var(--text-secondary)', marginTop:8 }}>
-                      Consultez le journal depuis la fiche de chaque utilisateur.
-                    </p>
-                  </div>
+                  <ActionLog />
                 </PrivateRoute>
               } />
             </Route>

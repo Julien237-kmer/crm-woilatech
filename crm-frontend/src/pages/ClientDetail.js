@@ -1,8 +1,8 @@
 // src/pages/ClientDetail.js
 import React, { useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Paperclip, Upload, Download, Trash2, FileText } from 'lucide-react';
-import { clientsAPI, interactionsAPI, attachmentsAPI } from '../api';
+import { ArrowLeft, Paperclip, Upload, Download, Trash2, FileText, Mail } from 'lucide-react';
+import { clientsAPI, interactionsAPI, attachmentsAPI, emailsAPI } from '../api';
 import { useFetch } from '../hooks/useFetch';
 import { Button, Badge, Card, Modal, Field, Select, PageLoader } from '../components/ui';
 import { format } from 'date-fns';
@@ -147,6 +147,33 @@ export default function ClientDetail() {
   const [interForm, setInterForm]             = useState({ type:'APPEL', subject:'', content:'', durationMinutes:'', followUpRequired: false });
   const [saving, setSaving]                   = useState(false);
 
+  // Envoi d'email
+  const [showEmail, setShowEmail]   = useState(false);
+  const [emailForm, setEmailForm]   = useState({ subject:'', body:'' });
+  const [sending, setSending]       = useState(false);
+  const { data: mailStatus } = useFetch(() => emailsAPI.status(), []);
+  const smtpReady = mailStatus?.configured;
+
+  const setMail = (k) => (e) => setEmailForm(f => ({ ...f, [k]: e.target.value }));
+
+  const handleSendEmail = async () => {
+    if (!emailForm.subject.trim() || !emailForm.body.trim()) {
+      toast.error('Sujet et message requis'); return;
+    }
+    setSending(true);
+    try {
+      const res = await emailsAPI.send({ clientId: id, subject: emailForm.subject, body: emailForm.body });
+      toast.success(res.data?.data?.sent
+        ? `Email envoyé à ${client.email}`
+        : 'Email enregistré (SMTP non configuré — envoi simulé)');
+      setShowEmail(false);
+      setEmailForm({ subject:'', body:'' });
+      refetchTimeline();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Échec de l'envoi");
+    } finally { setSending(false); }
+  };
+
   const setInter = (k) => (e) => setInterForm(f => ({
     ...f,
     [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value,
@@ -187,6 +214,10 @@ export default function ClientDetail() {
             {client.current_state}
           </span>
           <Badge label={client.client_type} />
+          <Button variant="secondary" onClick={() => setShowEmail(true)} disabled={!client.email}
+            title={client.email ? `Envoyer un email à ${client.email}` : "Ce client n'a pas d'email"}>
+            <Mail size={15} /> Email
+          </Button>
           <Button onClick={() => setShowInteraction(true)}>+ Interaction</Button>
         </div>
       </div>
@@ -296,6 +327,29 @@ export default function ClientDetail() {
           <input type="checkbox" checked={interForm.followUpRequired} onChange={setInter('followUpRequired')} />
           Créer une tâche de suivi automatiquement
         </label>
+      </Modal>
+
+      {/* Modal envoi d'email */}
+      <Modal open={showEmail} title={`Envoyer un email — ${client.first_name} ${client.last_name}`} onClose={() => setShowEmail(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setShowEmail(false)}>Annuler</Button>
+            <Button loading={sending} onClick={handleSendEmail}><Mail size={15} /> Envoyer</Button>
+          </>
+        }
+      >
+        <div className="info-row" style={{ marginBottom:12 }}>
+          <dt style={{ color:'var(--text-secondary)' }}>Destinataire</dt>
+          <dd style={{ fontWeight:600 }}>{client.email}</dd>
+        </div>
+        <Field label="Sujet *" value={emailForm.subject} onChange={setMail('subject')} placeholder="Ex : Suite à notre échange" />
+        <Field label="Message *" textarea value={emailForm.body} onChange={setMail('body')}
+          placeholder="Bonjour,&#10;&#10;…" style={{ minHeight:160 }} />
+        {!smtpReady && (
+          <p style={{ fontSize:'.8rem', color:'var(--warning, #B45309)', background:'#FEF3C7', padding:'8px 10px', borderRadius:8, marginTop:4 }}>
+            ⚠️ SMTP non configuré : l'email sera <strong>enregistré comme interaction</strong> mais pas réellement envoyé. Configurez <code>SMTP_*</code> dans le <code>.env</code> du backend pour activer l'envoi.
+          </p>
+        )}
       </Modal>
     </div>
   );

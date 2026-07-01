@@ -24,6 +24,8 @@ const serviceRoutes = require('./routes/services');
 const notificationRoutes = require('./routes/notifications');
 const attachmentRoutes = require('./routes/attachments');
 const stateRoutes = require('./routes/states');
+const logRoutes = require('./routes/logs');
+const emailRoutes = require('./routes/emails');
 
 const app = express();
 
@@ -97,6 +99,8 @@ app.use('/api/users',        userRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/attachments',  attachmentRoutes);
 app.use('/api/states',       stateRoutes);
+app.use('/api/logs',         logRoutes);
+app.use('/api/emails',       emailRoutes);
 
 // ── Healthcheck ─────────────────────────────────────────────
 app.get('/health', (req, res) => {

@@ -66,8 +66,20 @@ export const tasksAPI = {
 
 // ── Interactions ──────────────────────────────────────────────
 export const interactionsAPI = {
+  getAll:      (params)              => api.get('/interactions', { params }),
   getByClient: (clientId)            => api.get(`/interactions/client/${clientId}`),
   create:      (data)                => api.post('/interactions', data),
+};
+
+// ── Emails ────────────────────────────────────────────────────
+export const emailsAPI = {
+  status: ()      => api.get('/emails/status'),
+  send:   (data)  => api.post('/emails', data),
+};
+
+// ── Journal d'actions (admin) ─────────────────────────────────
+export const logsAPI = {
+  getAll: (params) => api.get('/logs', { params }),
 };
 
 // ── Reporting ─────────────────────────────────────────────────

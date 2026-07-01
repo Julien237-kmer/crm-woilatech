@@ -7,26 +7,44 @@
 // CHARGEMENT DYNAMIQUE DES LIBRAIRIES (lazy — pas dans le bundle)
 // ─────────────────────────────────────────────────────────────
 
+// Les librairies sont vendorisées dans public/vendor/ (fonctionne hors-ligne /
+// derrière un proxy). Le CDN ne sert que de secours si le fichier local manque.
+const CDN = {
+  jspdf:     'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  autotable: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
+  xlsx:      'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+};
+
 async function loadJsPDF() {
   if (window.jspdf) return window.jspdf.jsPDF;
-  await Promise.all([
-    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
-    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'),
-  ]);
+  await loadScript('/vendor/jspdf.umd.min.js', CDN.jspdf);
+  await loadScript('/vendor/jspdf.plugin.autotable.min.js', CDN.autotable);
   return window.jspdf.jsPDF;
 }
 
 async function loadXLSX() {
   if (window.XLSX) return window.XLSX;
-  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  await loadScript('/vendor/xlsx.full.min.js', CDN.xlsx);
   return window.XLSX;
 }
 
-function loadScript(src) {
+// Charge `src` ; si l'échec survient et qu'un `fallback` (CDN) est fourni, réessaie avec lui.
+function loadScript(src, fallback) {
   return new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+    if (document.querySelector(`script[data-export-lib="${src}"]`)) { resolve(); return; }
     const s = document.createElement('script');
-    s.src = src; s.onload = resolve; s.onerror = reject;
+    s.src = src;
+    s.setAttribute('data-export-lib', src);
+    s.onload = resolve;
+    s.onerror = () => {
+      s.remove();
+      if (fallback) {
+        // Secours CDN
+        loadScript(fallback).then(resolve).catch(reject);
+      } else {
+        reject(new Error(`Impossible de charger ${src}`));
+      }
+    };
     document.head.appendChild(s);
   });
 }

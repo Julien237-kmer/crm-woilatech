@@ -2,6 +2,7 @@
 const router = require('express').Router();
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { verifyToken, requireRole } = require('../middleware/auth');
+const { auditLog } = require('../middleware/auditLog');
 const { pool } = require('../config/database');
 
 router.use(verifyToken);
@@ -18,7 +19,7 @@ router.get('/', asyncHandler(async (req, res) => {
 router.use(requireRole('ADMIN'));
 
 // Créer une étape (ajoutée en fin de pipeline)
-router.post('/', asyncHandler(async (req, res) => {
+router.post('/', auditLog('CREATE', 'pipeline'), asyncHandler(async (req, res) => {
   const { name, color = '#94A3B8', is_terminal = 0, is_won = 0 } = req.body;
   if (!name || !name.trim()) throw new AppError("Le nom de l'étape est requis", 400);
 
@@ -31,7 +32,7 @@ router.post('/', asyncHandler(async (req, res) => {
 }));
 
 // Réordonner (tableau d'IDs dans le nouvel ordre) — avant /:id
-router.patch('/reorder', asyncHandler(async (req, res) => {
+router.patch('/reorder', auditLog('REORDER', 'pipeline'), asyncHandler(async (req, res) => {
   const { order } = req.body;
   if (!Array.isArray(order) || order.length === 0) throw new AppError('Ordre invalide', 400);
   await Promise.all(order.map((id, i) =>
@@ -41,7 +42,7 @@ router.patch('/reorder', asyncHandler(async (req, res) => {
 }));
 
 // Modifier une étape
-router.put('/:id', asyncHandler(async (req, res) => {
+router.put('/:id', auditLog('UPDATE', 'pipeline'), asyncHandler(async (req, res) => {
   const { name, color, is_terminal, is_won } = req.body;
   if (!name || !name.trim()) throw new AppError("Le nom de l'étape est requis", 400);
 
@@ -54,7 +55,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
 }));
 
 // Supprimer une étape (bloqué si utilisée dans l'historique)
-router.delete('/:id', asyncHandler(async (req, res) => {
+router.delete('/:id', auditLog('DELETE', 'pipeline'), asyncHandler(async (req, res) => {
   try {
     const [r] = await pool.query('DELETE FROM prospect_states WHERE id=?', [req.params.id]);
     if (!r.affectedRows) throw new AppError('Étape introuvable', 404);
