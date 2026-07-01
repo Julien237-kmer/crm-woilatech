@@ -13,6 +13,7 @@ import {
 import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import toast from 'react-hot-toast';
+import Swal from "sweetalert2";
 import { useAuth } from '../context/AuthContext';
 import './Users.css';
 
@@ -231,23 +232,90 @@ export default function Users() {
   };
 
   const handleToggleActive = async (user) => {
-    const action = user.is_active ? 'désactiver' : 'activer';
-    if (!window.confirm(`Voulez-vous ${action} le compte de ${user.first_name} ${user.last_name} ?`)) return;
-    try {
-      const { data: res } = await usersAPI.toggleActive(user.id);
-      toast.success(res.is_active ? 'Compte activé' : 'Compte désactivé');
-      refetch();
-    } catch {}
-  };
+
+  const action = user.is_active ? "désactiver" : "activer";
+
+  const result = await Swal.fire({
+    title: `${action.charAt(0).toUpperCase() + action.slice(1)} ce compte ?`,
+    text: `${user.first_name} ${user.last_name}`,
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Oui",
+    cancelButtonText: "Annuler",
+    confirmButtonColor: "#198754",
+    cancelButtonColor: "#6c757d"
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+
+    const { data: res } = await usersAPI.toggleActive(user.id);
+
+    await Swal.fire({
+      icon: "success",
+      title: res.is_active ? "Compte activé" : "Compte désactivé",
+      timer: 1500,
+      showConfirmButton: false
+    });
+
+    refetch();
+
+  } catch (err) {
+
+    Swal.fire({
+      icon: "error",
+      title: "Erreur",
+      text: err.response?.data?.message || "Impossible d'effectuer cette opération."
+    });
+
+  }
+
+};
 
   const handleDelete = async (user) => {
-    if (!window.confirm(`Supprimer définitivement le compte de ${user.first_name} ${user.last_name} ?\n\nSes clients seront désassignés.`)) return;
-    try {
-      await usersAPI.remove(user.id);
-      toast.success('Compte supprimé');
-      refetch();
-    } catch {}
-  };
+
+  const result = await Swal.fire({
+    title: "Supprimer cet utilisateur ?",
+    html: `
+      <b>${user.first_name} ${user.last_name}</b><br><br>
+      Cette action est irréversible.<br>
+      Les clients associés seront désassignés.
+    `,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Oui, supprimer",
+    cancelButtonText: "Annuler",
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#6c757d",
+    reverseButtons: true
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+
+    await usersAPI.remove(user.id);
+
+    await Swal.fire({
+      icon: "success",
+      title: "Utilisateur supprimé",
+      timer: 1500,
+      showConfirmButton: false
+    });
+
+    refetch();
+
+  } catch (err) {
+
+    Swal.fire({
+      icon: "error",
+      title: "Erreur",
+      text: err.response?.data?.message || "Impossible de supprimer cet utilisateur."
+    });
+
+  }
+};
 
   const ROLE_COLOR = { ADMIN: 'badge-red', MANAGER: 'badge-purple', COMMERCIAL: 'badge-blue' };
   const totalPages = Math.ceil(total / filters.limit);

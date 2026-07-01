@@ -8,6 +8,7 @@ import { Button, Badge, EmptyState, Modal, Field, Select, TableSkeleton } from '
 import { ExportGroup } from '../components/ui/ExportButton';
 import { exportClientsPDF, exportClientsExcel } from '../utils/exportService';
 import toast from 'react-hot-toast';
+import Swal from "sweetalert2";
 import './Clients.css';
 import '../components/ui/ExportButton.css';
 
@@ -281,11 +282,44 @@ export default function Clients() {
     } finally { setSaving(false); }
   };
 
-  const handleDelete = async (id, e) => {
-    e.stopPropagation();
-    if (!window.confirm('Supprimer ce client ?')) return;
-    try { await clientsAPI.remove(id); toast.success('Supprimé'); refetch(); } catch {}
-  };
+ const handleDelete = async (id, e) => {
+  e.stopPropagation();
+
+  const result = await Swal.fire({
+    title: "Supprimer ce client ?",
+    text: "Cette action est irréversible.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Oui, supprimer",
+    cancelButtonText: "Annuler",
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#6c757d",
+    reverseButtons: true
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    await clientsAPI.remove(id);
+
+    await Swal.fire({
+      icon: "success",
+      title: "Client supprimé",
+      text: "Le client a été supprimé avec succès.",
+      timer: 1500,
+      showConfirmButton: false
+    });
+
+    refetch();
+
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "Erreur",
+      text: err.response?.data?.message || "Impossible de supprimer le client."
+    });
+  }
+};
 
   const fetchAll = async () => {
     const res = await clientsAPI.getAll({ ...filters, page:1, limit:9999 });
